@@ -1762,7 +1762,7 @@ export default function App() {
           </div>
         </div>
       )}
-      <footer>VOTIFY <span>•</span> EVERY TALENT DESERVES A VOICE
+      <footer>VOTIFY <span>•</span> POWERED BY M1T1
         <button className="organizer-link" onClick={() => { setTab('admin'); setShowAdminLogin(true) }}>ORGANIZER LOGIN</button>
       </footer>
     </div>
