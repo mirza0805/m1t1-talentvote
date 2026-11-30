@@ -956,7 +956,6 @@ export default function App() {
         ctx.fillText(competition.name, 640, 158)
 
         const top = ordered.slice(0, 3)
-        const shimmer = 0.5 + 0.5 * Math.sin(progress * 5.5)
         const lift = (1 - rise) * 70
 
         // Wide circular, multi-tier award platform like the supplied reference image.
