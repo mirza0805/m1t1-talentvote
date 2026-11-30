@@ -1408,30 +1408,74 @@ export default function App() {
 
   return (
     <div className="app">
-      <header>
+      <header className="site-header">
         <div className="brand">
           <div className="logo"><img src="/votify-logo.svg" alt="Votify logo" /></div>
           <div><h1>Votify</h1><p>VOTE • SUPPORT • CELEBRATE</p></div>
         </div>
-        <span className="live">● ONLINE</span>
+        <nav className="top-nav" aria-label="Main navigation">
+          <button className={tab === 'home' ? 'active' : ''} onClick={() => setTab('home')}><span>⌂</span> Home</button>
+          <button className={tab === 'vote' ? 'active' : ''} onClick={() => setTab('vote')}><Trophy size={18} /> Competition</button>
+          <button className={tab === 'results' ? 'active' : ''} onClick={() => isAdmin ? setTab('results') : notify('Official results are available to the organizer.')}><BarChart3 size={18} /> Results</button>
+          <button className={tab === 'about' ? 'active' : ''} onClick={() => setTab('about')}><span>ⓘ</span> About</button>
+        </nav>
+        <button className="organizer-button" onClick={() => { setTab('admin'); setShowAdminLogin(true) }}><span>👑</span> For Organizer <span>→</span></button>
       </header>
 
       <main>
-        <section className="hero">
-          <span className="eyebrow">WELCOME TO VOTIFY</span>
-          <h2>{competition?.name || 'Votify Talent Show'}</h2>
-          <p>Vote. Support. Celebrate talent!</p>
-          <div className="hero-rule" />
-          <div className="stats">
-            <div><Users /><strong>{participants.length}</strong><small>Participants</small></div>
-            <div><Vote /><strong>{isAdmin ? totalVotes : '—'}</strong><small>{isAdmin ? 'Total votes' : 'Votes hidden'}</small></div>
-            <div><Trophy /><strong>{competition?.status === 'open' ? 'LIVE' : '—'}</strong><small>Voting status</small></div>
+        {tab === 'home' && (
+          <div className="home-landing">
+            <section className="votify-hero">
+              <div className="hero-copy">
+                <div className="hero-brand-lockup">
+                  <img src="/votify-logo.svg" alt="" />
+                  <span>Votify</span>
+                </div>
+                <h2><span>Vote.</span> Support. <span>Celebrate Talent!</span></h2>
+                <p className="hero-description">The ultimate talent show voting platform<br className="desktop-break" /> for M1T1 and beyond!</p>
+                <button className="hero-vote-button" onClick={() => setTab('vote')}>Vote Now <span>➜</span></button>
+              </div>
+              <div className="hero-stage-art" aria-hidden="true">
+                <div className="stage-spark spark-a">✦</div>
+                <div className="stage-spark spark-b">✦</div>
+                <div className="music-note note-a">♫</div>
+                <div className="music-note note-b">♪</div>
+                <div className="mic-art">🎤</div>
+                <div className="clapper-art">🎬</div>
+                <div className="trophy-art">🏆</div>
+                <div className="stage-platform platform-one"></div>
+                <div className="stage-platform platform-two"></div>
+                <div className="stage-platform platform-three"></div>
+                <div className="support-plaque">Show Your Support!</div>
+              </div>
+            </section>
+
+            <section className="feature-grid" aria-label="Votify features">
+              <article className="feature-card">
+                <div className="feature-icon lightning">ϟ</div>
+                <div><h3>Easy Voting</h3><p>Vote with just<br />one click!</p></div>
+              </article>
+              <article className="feature-card">
+                <div className="feature-icon secure">✓</div>
+                <div><h3>Fair &amp; Secure</h3><p>1 device = 1 vote</p></div>
+              </article>
+              <article className="feature-card">
+                <div className="feature-icon live-results">▥</div>
+                <div><h3>Live Results</h3><p>Watch the results<br />in real-time!</p></div>
+              </article>
+              <article className="feature-card">
+                <div className="feature-icon favourite">🏆</div>
+                <div><h3>Support Your<br />Favourite Talent!</h3></div>
+              </article>
+            </section>
+            <div className="home-tagline"><span></span> Votify — Because Talent Deserves Your Voice! <span></span></div>
+            <div className="home-wave" aria-hidden="true"><i></i><b></b></div>
           </div>
-        </section>
+        )}
 
         {message && <div className="toast" role="status">{message}</div>}
 
-        {competitions.length > 0 && (
+        {competitions.length > 0 && tab !== 'home' && tab !== 'about' && (
           <section className="panel competition-picker">
             <label htmlFor="competition-select">SELECT COMPETITION</label>
             <select id="competition-select" value={selected}
@@ -1446,22 +1490,9 @@ export default function App() {
           </section>
         )}
 
-        <nav>
-          <button className={tab === 'home' ? 'active' : ''} onClick={() => setTab('home')}>Overview</button>
-          <button className={tab === 'vote' ? 'active' : ''} onClick={() => setTab('vote')}>Vote</button>
-          {isAdmin && (
-            <button className={tab === 'results' ? 'active' : ''} onClick={() => setTab('results')}>Results</button>
-          )}
-        </nav>
 
-        {tab === 'home' && (
-          <section className="panel">
-            <h2><BarChart3 /> Competition Overview</h2>
-            <p>Welcome to Votify. Every talent deserves your voice!</p>
-            <p className="status-line">STATUS: <strong>{competition?.status?.toUpperCase() || 'NO COMPETITION'}</strong></p>
-            <button className="primary" onClick={() => setTab('vote')}>VOTE NOW <span>→</span></button>
-          </section>
-        )}
+
+
 
         {tab === 'vote' && (
           <section className="panel">
@@ -1565,6 +1596,15 @@ export default function App() {
                 <small className="upload-hint">Available to the organizer after voting closes. Use an updated Chrome browser to generate and save the video.</small>
               </div>
             )}
+          </section>
+        )}
+
+        {tab === 'about' && (
+          <section className="panel about-panel">
+            <h2><Star /> About Votify</h2>
+            <p>Votify is a talent show voting platform created to help audiences support their favourite performers.</p>
+            <p className="status-line">VOTE • SUPPORT • CELEBRATE</p>
+            <button className="primary" onClick={() => setTab('vote')}>EXPLORE COMPETITION <span>→</span></button>
           </section>
         )}
 
