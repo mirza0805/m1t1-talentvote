@@ -237,7 +237,7 @@ export default function App() {
     setLoading(true)
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
-      options: { redirectTo: 'https://votify.pages.dev' }
+      options: { redirectTo: window.location.origin }
     })
     if (error) {
       setLoading(false)
