@@ -89,7 +89,6 @@ export default function App() {
   const [timelineBusy, setTimelineBusy] = useState(false)
   const [timelineProgress, setTimelineProgress] = useState(0)
   const [timelineVideoUrl, setTimelineVideoUrl] = useState('')
-  const [timelinePodiumReference, setTimelinePodiumReference] = useState(() => { try { return localStorage.getItem('votify-podium-reference') || '' } catch { return '' } })
 
   const competition = competitions.find(c => c.id === selected)
   const totalVotes = Object.values(totals).reduce((a, b) => a + b, 0)
@@ -544,15 +543,6 @@ export default function App() {
         img.onerror = () => resolve()
         img.src = person.image_url
       })))
-      // Load the organizer's exact podium artwork so the finale uses the supplied image, not a canvas approximation.
-      let podiumReferenceImage = null
-      if (timelinePodiumReference) {
-        podiumReferenceImage = await new Promise(resolve => {
-          const image = new Image()
-          image.onload = () => resolve(image)
-          image.onerror = () => resolve(null)
-          image.src = timelinePodiumReference
-        })
       }
 
       // Original suspense soundtrack is synthesized locally and embedded in the exported video.
@@ -799,77 +789,6 @@ export default function App() {
       }
       const drawPodium = (ordered, progress) => {
         drawAudience(progress)
-        if (podiumReferenceImage) {
-          // Keep the reference artwork intact and centered: exact podium geometry, crown, TOP 3 plate and platform.
-          const imageScale = Math.min(720 / podiumReferenceImage.height, 760 / podiumReferenceImage.width)
-          const imageWidth = podiumReferenceImage.width * imageScale
-          const imageHeight = podiumReferenceImage.height * imageScale
-          const imageX = (1280 - imageWidth) / 2
-          const imageY = (720 - imageHeight) / 2
-          ctx.save()
-          ctx.globalCompositeOperation = 'screen'
-          const aura = ctx.createRadialGradient(640, 535, 20, 640, 535, 520)
-          aura.addColorStop(0, 'rgba(58,210,255,' + (0.18 + 0.10 * Math.sin(progress * 26)) + ')')
-          aura.addColorStop(.52, 'rgba(130,82,255,.13)')
-          aura.addColorStop(1, 'rgba(30,60,180,0)')
-          ctx.fillStyle = aura
-          ctx.fillRect(100, 180, 1080, 540)
-          ctx.restore()
-          ctx.drawImage(podiumReferenceImage, imageX, imageY, imageWidth, imageHeight)
-
-          // Animated blue-violet fog drifts over the lower edge without changing the reference podium artwork.
-          ctx.save()
-          ctx.globalCompositeOperation = 'screen'
-          ;[0, 1, 2, 3, 4, 5, 6, 7].forEach((i) => {
-            const x = 640 + Math.sin(progress * 18 + i * 1.6) * (210 + (i % 3) * 45)
-            const y = 575 - ((progress * 105 + i * 39) % 150)
-            const radius = 105 + 25 * Math.sin(progress * 16 + i)
-            const fog = ctx.createRadialGradient(x, y, 3, x, y, radius)
-            fog.addColorStop(0, i % 2 ? 'rgba(153,103,255,.25)' : 'rgba(65,207,255,.25)')
-            fog.addColorStop(.55, i % 2 ? 'rgba(114,83,255,.12)' : 'rgba(56,151,255,.12)')
-            fog.addColorStop(1, 'rgba(35,65,180,0)')
-            ctx.fillStyle = fog
-            ctx.fillRect(x - radius, y - radius, radius * 2, radius * 2)
-          })
-          // A pulsing halo and moving light beams make the still image feel like a live stage.
-          ctx.translate(640, 390)
-          ;[0, 1, 2].forEach(i => {
-            ctx.save()
-            ctx.rotate(progress * (i % 2 ? -1 : 1) * (0.45 + i * .22))
-            ctx.scale(1, .62 + i * .12)
-            ctx.beginPath()
-            ctx.arc(0, 0, 260 + i * 42, 0, Math.PI * 2)
-            ctx.strokeStyle = i % 2 ? 'rgba(180,108,255,.42)' : 'rgba(65,220,255,.48)'
-            ctx.lineWidth = i === 0 ? 5 : 2
-            ctx.shadowColor = i % 2 ? '#ad6bff' : '#36dfff'
-            ctx.shadowBlur = 20
-            ctx.stroke()
-            ctx.restore()
-          })
-          ctx.restore()
-
-          const podiumWinners = ordered.slice(0, 3)
-          const details = [
-            { x: 450, y: 568, person: podiumWinners[1] },
-            { x: 640, y: 568, person: podiumWinners[0] },
-            { x: 830, y: 568, person: podiumWinners[2] }
-          ]
-          details.forEach(({ x, y, person }, i) => {
-            if (!person) return
-            ctx.save()
-            ctx.textAlign = 'center'
-            ctx.font = '800 15px Arial'
-            ctx.fillStyle = '#ffffff'
-            ctx.shadowColor = '#05091b'
-            ctx.shadowBlur = 8
-            ctx.fillText(person.name.slice(0, 18), x, y)
-            ctx.font = '900 13px Arial'
-            ctx.fillStyle = i === 1 ? '#8cefff' : i === 2 ? '#d4a6ff' : '#dcefff'
-            ctx.fillText(person.votes.toLocaleString() + ' VOTES', x, y + 18)
-            ctx.restore()
-          })
-          return
-        }
         const rise = Math.min(1, Math.max(0, (progress - podiumStart) / 0.07))
         const shimmer = 0.5 + 0.5 * Math.sin(progress * 38)
         // A cinematic grand-stage backdrop with layered gold and blue lighting.
@@ -1231,6 +1150,47 @@ export default function App() {
               ctx.restore()
             }
           })
+
+          // Winner appears as a real participant portrait standing above the podium block.
+          // The podium remains a drawn 3D object; the uploaded reference is never pasted as a flat backdrop.
+          const avatarY = p.top - 54 + Math.sin(progress * 8 + p.rank) * 4
+          ctx.save()
+          ctx.globalCompositeOperation = 'source-over'
+          ctx.beginPath()
+          ctx.arc(p.x, avatarY, p.rank === 1 ? 35 : 29, 0, Math.PI * 2)
+          ctx.fillStyle = '#07132f'
+          ctx.shadowColor = p.edge
+          ctx.shadowBlur = 25
+          ctx.fill()
+          ctx.save()
+          ctx.beginPath()
+          ctx.arc(p.x, avatarY, p.rank === 1 ? 30 : 25, 0, Math.PI * 2)
+          ctx.clip()
+          if (p.person.image) {
+            const image = p.person.image
+            const size = p.rank === 1 ? 60 : 50
+            const scale = Math.max(size / image.width, size / image.height)
+            const sw = size / scale, sh = size / scale
+            ctx.drawImage(image, (image.width - sw) / 2, (image.height - sh) / 2, sw, sh,
+              p.x - size / 2, avatarY - size / 2, size, size)
+          } else {
+            ctx.fillStyle = '#243d70'
+            ctx.fillRect(p.x - 32, avatarY - 32, 64, 64)
+            ctx.fillStyle = '#ffffff'
+            ctx.font = '900 25px Arial'
+            ctx.textAlign = 'center'
+            ctx.textBaseline = 'middle'
+            ctx.fillText((p.person.name || '?').charAt(0).toUpperCase(), p.x, avatarY)
+          }
+          ctx.restore()
+          ctx.strokeStyle = p.edge
+          ctx.lineWidth = 4
+          ctx.shadowColor = p.edge
+          ctx.shadowBlur = 20
+          ctx.beginPath()
+          ctx.arc(p.x, avatarY, p.rank === 1 ? 32 : 27, 0, Math.PI * 2)
+          ctx.stroke()
+          ctx.restore()
 
           // Result details sit on the lower face of each podium, readable but secondary.
           ctx.textAlign = 'center'
@@ -2003,22 +1963,6 @@ export default function App() {
               <div className="timeline-export">
                 <h3>Vote Timeline Video</h3>
                 <p>Create a thriller-style replay with a staged last-minute comeback, suspense audio, participant photos and an official Top 3 finale. The comeback changes the visual order only; the final vote totals remain accurate.</p>
-                <label htmlFor="timeline-podium-reference">CUSTOM PODIUM IMAGE (MATCH YOUR REFERENCE)</label>
-                <input id="timeline-podium-reference" type="file" accept="image/*" disabled={timelineBusy}
-                  onChange={e => {
-                    const file = e.target.files?.[0]
-                    if (!file) return
-                    if (file.size > 8 * 1024 * 1024) return notify('Please choose an image under 8 MB.')
-                    const reader = new FileReader()
-                    reader.onload = () => {
-                      const dataUrl = String(reader.result || '')
-                      setTimelinePodiumReference(dataUrl)
-                      try { localStorage.setItem('votify-podium-reference', dataUrl) } catch { notify('Image loaded for this session; browser storage is full.') }
-                      notify('Reference podium image saved in this browser. Generate the video again to use it.')
-                    }
-                    reader.readAsDataURL(file)
-                  }} />
-                <small>{timelinePodiumReference ? 'Reference image saved ✓' : 'Upload the exact podium picture once. It will be reused in later videos on this browser.'}</small>
                 <label htmlFor="timeline-duration">VIDEO DURATION</label>
                 <select id="timeline-duration" value={timelineDuration}
                   onChange={e => setTimelineDuration(Number(e.target.value))} disabled={timelineBusy}>
