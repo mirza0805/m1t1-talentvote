@@ -1433,7 +1433,7 @@ export default function App() {
                 </div>
                 <h2><span>Vote.</span> Support. <span>Celebrate Talent!</span></h2>
                 <p className="hero-description">The ultimate talent show voting platform<br className="desktop-break" /> for M1T1 and beyond!</p>
-                <button className="hero-vote-button" onClick={() => setTab('vote')}>Vote Now <span>➜</span></button>
+                <button className="hero-vote-button" onClick={() => setTab('choose')}>Vote Now <span>➜</span></button>
               </div>
               <div className="hero-stage-art" aria-hidden="true">
                 <div className="stage-spark spark-a">✦</div>
@@ -1475,7 +1475,7 @@ export default function App() {
 
         {message && <div className="toast" role="status">{message}</div>}
 
-        {competitions.length > 0 && tab !== 'home' && tab !== 'about' && (
+        {competitions.length > 0 && tab !== 'home' && tab !== 'about' && tab !== 'choose' && (
           <section className="panel competition-picker">
             <label htmlFor="competition-select">SELECT COMPETITION</label>
             <select id="competition-select" value={selected}
@@ -1493,6 +1493,33 @@ export default function App() {
 
 
 
+
+        {tab === 'choose' && (
+          <section className="panel choose-competition-panel">
+            <h2><Trophy /> Choose Competition</h2>
+            <p>Select the competition you want to vote in.</p>
+            {competitions.length === 0 ? (
+              <p>No competitions are available yet.</p>
+            ) : (
+              <div className="choose-competition-list">
+                {competitions.map(c => (
+                  <button key={c.id}
+                    className={selected === c.id ? 'choose-competition-card selected' : 'choose-competition-card'}
+                    onClick={() => setSelected(c.id)}>
+                    <span className="choose-card-trophy">🏆</span>
+                    <span className="choose-card-text">
+                      <strong>{c.name}</strong>
+                      <small>{c.status === 'open' ? 'Voting is open' : 'Voting is not open'}</small>
+                    </span>
+                    <span className="choose-card-check">{selected === c.id ? '✓' : '›'}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+            <button className="primary continue-vote-button" disabled={!selected || competitions.length === 0}
+              onClick={() => setTab('vote')}>Continue to Vote <span>→</span></button>
+          </section>
+        )}
 
         {tab === 'vote' && (
           <section className="panel">
