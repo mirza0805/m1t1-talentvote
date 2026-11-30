@@ -237,7 +237,7 @@ export default function App() {
     setLoading(true)
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
-      options: { redirectTo: 'https://m1t1-talentvote.pages.dev' }
+      options: { redirectTo: 'https://votify.pages.dev' }
     })
     if (error) {
       setLoading(false)
@@ -1123,7 +1123,7 @@ export default function App() {
       setTimelineVideoUrl(videoUrl)
       const link = document.createElement('a')
       link.href = videoUrl
-      link.download = 'M1T1-TalentVote-Thriller-Timeline.' + fileExtension
+      link.download = 'Votify-Talent-Show-Timeline.' + fileExtension
       document.body.appendChild(link)
       link.click()
       link.remove()
@@ -1410,17 +1410,17 @@ export default function App() {
     <div className="app">
       <header>
         <div className="brand">
-          <div className="logo"><img src="/talentvote-logo.svg" alt="M1T1 TalentVote trophy logo" /></div>
-          <div><h1>M1T1 <span>TalentVote</span></h1><p>THE STAGE IS YOURS</p></div>
+          <div className="logo"><img src="/votify-logo.svg" alt="Votify logo" /></div>
+          <div><h1>Votify</h1><p>VOTE • SUPPORT • CELEBRATE</p></div>
         </div>
         <span className="live">● ONLINE</span>
       </header>
 
       <main>
         <section className="hero">
-          <span className="eyebrow">WELCOME TO M1T1</span>
-          <h2>{competition?.name || 'M1T1 Talent Show'}</h2>
-          <p>Celebrate talent. Cast your vote.</p>
+          <span className="eyebrow">WELCOME TO VOTIFY</span>
+          <h2>{competition?.name || 'Votify Talent Show'}</h2>
+          <p>Vote. Support. Celebrate talent!</p>
           <div className="hero-rule" />
           <div className="stats">
             <div><Users /><strong>{participants.length}</strong><small>Participants</small></div>
@@ -1457,7 +1457,7 @@ export default function App() {
         {tab === 'home' && (
           <section className="panel">
             <h2><BarChart3 /> Competition Overview</h2>
-            <p>Welcome to M1T1 TalentVote. Support your favourite performance!</p>
+            <p>Welcome to Votify. Every talent deserves your voice!</p>
             <p className="status-line">STATUS: <strong>{competition?.status?.toUpperCase() || 'NO COMPETITION'}</strong></p>
             <button className="primary" onClick={() => setTab('vote')}>VOTE NOW <span>→</span></button>
           </section>
@@ -1558,7 +1558,7 @@ export default function App() {
                 {timelineVideoUrl && (
                   <div className="timeline-preview">
                     <video src={timelineVideoUrl} controls playsInline />
-                    <a href={timelineVideoUrl} download="M1T1-TalentVote-Thriller-Timeline">DOWNLOAD VIDEO AGAIN</a>
+                    <a href={timelineVideoUrl} download="Votify-Talent-Show-Timeline">DOWNLOAD VIDEO AGAIN</a>
                     <small>Format: MP4 when supported by your browser (otherwise WebM) · 16:9 · Up to 3 minutes</small>
                   </div>
                 )}
@@ -1722,7 +1722,7 @@ export default function App() {
           </div>
         </div>
       )}
-      <footer>M1T1 TALENTVOTE <span>•</span> THE STAGE IS YOURS
+      <footer>VOTIFY <span>•</span> EVERY TALENT DESERVES A VOICE
         <button className="organizer-link" onClick={() => { setTab('admin'); setShowAdminLogin(true) }}>ORGANIZER LOGIN</button>
       </footer>
     </div>
