@@ -1419,7 +1419,7 @@ export default function App() {
           <button className={tab === 'results' ? 'active' : ''} onClick={() => isAdmin ? setTab('results') : notify('Official results are available to the organizer.')}><BarChart3 size={18} /> Results</button>
           <button className={tab === 'about' ? 'active' : ''} onClick={() => setTab('about')}><span>ⓘ</span> About</button>
         </nav>
-        <button className="organizer-button" onClick={() => { setTab('admin'); setShowAdminLogin(true) }}><span>👑</span> For Organizer <span>→</span></button>
+
       </header>
 
       <main>
