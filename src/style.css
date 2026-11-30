@@ -940,3 +940,24 @@ footer span{color:#5b21f5}
   .home-wave{height:70px;margin:0 -12px}
   .home-wave:before,.home-wave:after,.home-wave i,.home-wave b{height:90px}
 }
+
+
+/* Choose competition step from the homepage Vote Now button */
+.choose-competition-panel{max-width:850px;margin:28px auto;padding:clamp(20px,4vw,38px)!important;border-radius:24px!important}
+.choose-competition-panel>p{margin:10px 0 22px}
+.choose-competition-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin:18px 0 24px}
+.choose-competition-card{
+  display:flex;align-items:center;gap:14px;text-align:left;width:100%;padding:17px;
+  border:2px solid #e8e1f7;border-radius:17px;background:#fff;color:#21104f;
+  box-shadow:0 4px 12px #37206a0a;transition:border-color .15s,background .15s,transform .15s;
+}
+.choose-competition-card:hover{border-color:#bca5fa;transform:translateY(-2px)}
+.choose-competition-card.selected{border-color:#6b2fe8;background:#f6f1ff;box-shadow:0 0 0 3px #6b2fe815}
+.choose-card-trophy{display:grid;place-items:center;flex:0 0 48px;height:48px;border-radius:14px;background:#fff0c8;font-size:26px}
+.choose-card-text{display:flex;flex-direction:column;gap:5px;min-width:0;flex:1}
+.choose-card-text strong{font-size:16px;overflow-wrap:anywhere}
+.choose-card-text small{font-size:12px;color:#746a98}
+.choose-card-check{font-size:25px;font-weight:900;color:#6b2fe8}
+.continue-vote-button{display:flex;justify-content:center;align-items:center;gap:10px;width:100%;max-width:360px;margin:0 auto;padding:15px 20px;border-radius:15px;font-weight:800}
+.continue-vote-button:disabled{opacity:.45;cursor:not-allowed}
+@media(max-width:600px){.choose-competition-list{grid-template-columns:1fr}.choose-competition-card{padding:14px}.choose-competition-panel{margin:18px auto}}
