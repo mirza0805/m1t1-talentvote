@@ -543,7 +543,6 @@ export default function App() {
         img.onerror = () => resolve()
         img.src = person.image_url
       })))
-      }
 
       // Original suspense soundtrack is synthesized locally and embedded in the exported video.
       const AudioContextClass = window.AudioContext || window.webkitAudioContext
