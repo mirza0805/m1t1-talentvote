@@ -921,16 +921,30 @@ export default function App() {
         ctx.restore()
 
         ctx.textAlign = 'center'
-        ctx.fillStyle = '#ffe5a3'
-        ctx.font = '800 15px Arial'
-        ctx.letterSpacing = '4px'
-        ctx.fillText('THE GRAND FINALE  •  M1T1 TALENTVOTE', 640, 68)
-        ctx.fillStyle = '#ffffff'
-        ctx.font = '900 47px Arial'
-        ctx.shadowColor = 'rgba(255,211,115,.55)'
-        ctx.shadowBlur = 22
-        ctx.fillText('THE WINNERS', 640, 126)
+        // Reference-inspired metallic TOP 3 title plate.
+        ctx.save()
+        const titleMetal = ctx.createLinearGradient(310, 62, 970, 148)
+        titleMetal.addColorStop(0, '#52e9ff')
+        titleMetal.addColorStop(.48, '#e9f6ff')
+        titleMetal.addColorStop(1, '#b17aff')
+        ctx.shadowColor = '#378eff'
+        ctx.shadowBlur = 24
+        ctx.fillStyle = 'rgba(7,13,39,.92)'
+        ctx.beginPath()
+        ctx.moveTo(350, 54); ctx.lineTo(930, 54); ctx.lineTo(970, 102)
+        ctx.lineTo(930, 150); ctx.lineTo(350, 150); ctx.lineTo(310, 102); ctx.closePath(); ctx.fill()
+        ctx.strokeStyle = titleMetal
+        ctx.lineWidth = 5
+        ctx.stroke()
         ctx.shadowBlur = 0
+        ctx.textAlign = 'center'
+        ctx.fillStyle = titleMetal
+        ctx.font = 'italic 900 58px Arial'
+        ctx.shadowColor = '#5aaaff'
+        ctx.shadowBlur = 20
+        ctx.fillText('TOP 3', 640, 119)
+        ctx.shadowBlur = 0
+        ctx.restore()
         ctx.fillStyle = '#d9dcff'
         ctx.font = '500 17px Arial'
         ctx.fillText(competition.name, 640, 158)
@@ -984,86 +998,124 @@ export default function App() {
           ctx.font = '900 18px Arial'
           ctx.fillText(person.votes.toLocaleString() + ' VOTES', pos.x, y + 116)
           const baseY = pos.base + lift
-          const grad = ctx.createLinearGradient(pos.x - 108, baseY, pos.x + 108, baseY + pos.height)
-          grad.addColorStop(0, pos.color)
-          grad.addColorStop(1, pos.dark)
+          // FULL REPLACEMENT: angular, layered sci-fi podium modeled after the supplied reference.
+          const left = pos.x - 108, right = pos.x + 108
+          const topY = baseY + 8, bottomY = baseY + pos.height
+          const depth = 24
+          const neon = index === 2 ? '#bd78ff' : '#39dfff'
+          const faceGrad = ctx.createLinearGradient(left, topY, right, bottomY)
+          faceGrad.addColorStop(0, '#172b58')
+          faceGrad.addColorStop(.35, '#07122f')
+          faceGrad.addColorStop(1, '#03091d')
           ctx.save()
-          ctx.shadowColor = pos.color
-          ctx.shadowBlur = index === 0 ? 28 : 16
-          // Beveled top, thick front face and angled side make each podium read as 3D.
-          const left = pos.x - 106, right = pos.x + 106, topY = baseY, bottomY = baseY + pos.height
-          const depth = 20
-          const frontGrad = ctx.createLinearGradient(left, topY, right, bottomY)
-          frontGrad.addColorStop(0, pos.color)
-          frontGrad.addColorStop(.42, pos.dark)
-          frontGrad.addColorStop(1, '#15143e')
-          ctx.fillStyle = frontGrad
+          ctx.shadowColor = neon
+          ctx.shadowBlur = 28
+          // Side extrusion and beveled front silhouette.
+          ctx.fillStyle = '#111a42'
           ctx.beginPath()
-          ctx.moveTo(left, topY); ctx.lineTo(right, topY)
-          ctx.lineTo(right, bottomY); ctx.lineTo(left, bottomY); ctx.closePath(); ctx.fill()
-          const sideGrad = ctx.createLinearGradient(right, topY - depth, right + depth, bottomY)
-          sideGrad.addColorStop(0, '#fff0b8')
-          sideGrad.addColorStop(.3, pos.color)
-          sideGrad.addColorStop(1, pos.dark)
-          ctx.fillStyle = sideGrad
+          ctx.moveTo(right - 12, topY + 8); ctx.lineTo(right + depth, topY - 14)
+          ctx.lineTo(right + depth, bottomY - 18); ctx.lineTo(right - 8, bottomY + 10)
+          ctx.closePath(); ctx.fill()
+          ctx.fillStyle = faceGrad
           ctx.beginPath()
-          ctx.moveTo(right, topY); ctx.lineTo(right + depth, topY - depth)
-          ctx.lineTo(right + depth, bottomY - depth); ctx.lineTo(right, bottomY); ctx.closePath(); ctx.fill()
-          const topGrad = ctx.createLinearGradient(left, topY - depth, right, topY)
-          topGrad.addColorStop(0, '#fff8d9')
-          topGrad.addColorStop(.45, pos.color)
-          topGrad.addColorStop(1, pos.dark)
-          ctx.fillStyle = topGrad
-          ctx.beginPath()
-          ctx.moveTo(left, topY); ctx.lineTo(right, topY)
-          ctx.lineTo(right + depth, topY - depth); ctx.lineTo(left + depth, topY - depth)
+          ctx.moveTo(left + 22, topY); ctx.lineTo(right - 22, topY)
+          ctx.lineTo(right, topY + 24); ctx.lineTo(right, bottomY - 24)
+          ctx.lineTo(right - 20, bottomY); ctx.lineTo(left + 20, bottomY)
+          ctx.lineTo(left, bottomY - 24); ctx.lineTo(left, topY + 24)
           ctx.closePath(); ctx.fill()
           ctx.restore()
-          // Metallic trim and animated LED strips.
-          ctx.strokeStyle = 'rgba(255,255,255,.75)'
-          ctx.lineWidth = 2
+          // Multi-layer top cap, matching the chunky raised podium from the reference.
+          const capGrad = ctx.createLinearGradient(left - 10, topY - 22, right + 20, topY + 12)
+          capGrad.addColorStop(0, '#f4fbff')
+          capGrad.addColorStop(.22, index === 0 ? '#42dfff' : '#b8d9ff')
+          capGrad.addColorStop(.6, '#182b58')
+          capGrad.addColorStop(1, '#070d28')
+          ctx.fillStyle = capGrad
           ctx.beginPath()
-          ctx.moveTo(left + 8, topY + 8); ctx.lineTo(right - 8, topY + 8)
-          ctx.lineTo(right - 8, bottomY - 8); ctx.lineTo(left + 8, bottomY - 8); ctx.closePath(); ctx.stroke()
-          ctx.fillStyle = index === 0 ? '#fff0a5' : '#75eaff'
-          ctx.shadowColor = ctx.fillStyle
-          ctx.shadowBlur = 13
-          roundedRect(left + 10, bottomY - 13, 192, 5, 3, ctx.fillStyle)
-          ctx.shadowBlur = 0
-          ctx.fillStyle = '#080d2c'
-          ctx.font = '900 29px Arial'
-          ctx.fillText(pos.place, pos.x, baseY + 35)
-          // Large engraved rank number with luminous laurel leaves like the reference artwork.
-          const rankNumber = String(index + 1)
+          ctx.moveTo(left - 12, topY + 4); ctx.lineTo(left + 12, topY - 22)
+          ctx.lineTo(right - 12, topY - 22); ctx.lineTo(right + 12, topY + 4)
+          ctx.lineTo(right - 2, topY + 16); ctx.lineTo(left + 2, topY + 16)
+          ctx.closePath(); ctx.fill()
+          // Thick stacked base tiers and luminous rim strips.
+          const tierY = bottomY - 6
+          const tierColors = ['#0a1536', '#19285c', '#070d27']
+          ;[0, 1, 2].forEach(tier => {
+            const inset = tier * 12
+            const y = tierY + tier * 15
+            ctx.fillStyle = tierColors[tier]
+            ctx.beginPath()
+            ctx.moveTo(left - 24 + inset, y); ctx.lineTo(right + 24 - inset, y)
+            ctx.lineTo(right + 38 - inset, y + 14); ctx.lineTo(left - 38 + inset, y + 14)
+            ctx.closePath(); ctx.fill()
+            ctx.strokeStyle = tier === 1 ? neon : 'rgba(185,220,255,.72)'
+            ctx.lineWidth = tier === 1 ? 4 : 2
+            ctx.shadowColor = neon
+            ctx.shadowBlur = tier === 1 ? 18 : 8
+            ctx.stroke()
+          })
+          // Crisp neon contour and inner angular frame.
           ctx.save()
+          ctx.strokeStyle = neon
+          ctx.lineWidth = 4
+          ctx.shadowColor = neon
+          ctx.shadowBlur = 22
+          ctx.beginPath()
+          ctx.moveTo(left + 22, topY + 3); ctx.lineTo(right - 22, topY + 3)
+          ctx.lineTo(right - 5, topY + 27); ctx.lineTo(right - 5, bottomY - 26)
+          ctx.lineTo(right - 23, bottomY - 5); ctx.lineTo(left + 23, bottomY - 5)
+          ctx.lineTo(left + 5, bottomY - 26); ctx.lineTo(left + 5, topY + 27)
+          ctx.closePath(); ctx.stroke()
+          ctx.strokeStyle = 'rgba(213,241,255,.72)'
+          ctx.lineWidth = 2
+          ctx.shadowBlur = 8
+          ctx.strokeRect(left + 19, topY + 30, right - left - 38, Math.max(26, pos.height - 66))
+          ctx.restore()
+          // Rank label, giant chrome numeral and wreath are embedded into the front panel.
           ctx.textAlign = 'center'
-          ctx.font = '900 78px Arial'
-          const numberChrome = ctx.createLinearGradient(pos.x, baseY + 40, pos.x, baseY + 112)
-          numberChrome.addColorStop(0, '#ffffff')
-          numberChrome.addColorStop(.48, index === 0 ? '#74efff' : '#dbe8ff')
-          numberChrome.addColorStop(1, index === 0 ? '#278cff' : pos.color)
-          ctx.fillStyle = numberChrome
-          ctx.shadowColor = index === 0 ? '#38cfff' : pos.color
-          ctx.shadowBlur = 20
-          ctx.fillText(rankNumber, pos.x, baseY + 108)
+          ctx.fillStyle = '#d9f6ff'
+          ctx.font = '900 17px Arial'
+          ctx.shadowColor = neon
+          ctx.shadowBlur = 12
+          ctx.fillText(pos.place, pos.x, topY + 43)
+          ctx.shadowBlur = 0
+          const numberY = topY + Math.min(112, Math.max(82, pos.height * .62))
+          ctx.font = 'italic 900 ' + (index === 0 ? '94' : '78') + 'px Arial'
+          const chrome = ctx.createLinearGradient(pos.x, numberY - 70, pos.x, numberY + 12)
+          chrome.addColorStop(0, '#ffffff')
+          chrome.addColorStop(.42, '#bceaff')
+          chrome.addColorStop(.75, '#6b9fff')
+          chrome.addColorStop(1, '#e7f5ff')
+          ctx.fillStyle = chrome
+          ctx.shadowColor = neon
+          ctx.shadowBlur = 25
+          ctx.fillText(String(index + 1), pos.x, numberY)
           ctx.shadowBlur = 0
           ;[-1, 1].forEach(side => {
-            for (let leaf = 0; leaf < 6; leaf++) {
-              const lx = pos.x + side * (48 + leaf * 5)
-              const ly = baseY + 101 - leaf * 10
+            for (let leaf = 0; leaf < 7; leaf++) {
+              const lx = pos.x + side * (50 + leaf * 4.5)
+              const ly = numberY - 2 - leaf * 9
               ctx.save()
               ctx.translate(lx, ly)
-              ctx.rotate(side * (0.35 + leaf * .08))
-              ctx.fillStyle = '#d9f5ff'
-              ctx.shadowColor = '#6bbcff'
-              ctx.shadowBlur = 7
+              ctx.rotate(side * (0.30 + leaf * .09))
+              ctx.fillStyle = '#dff7ff'
+              ctx.shadowColor = neon
+              ctx.shadowBlur = 8
               ctx.beginPath()
-              ctx.ellipse(0, 0, 5, 12, 0, 0, Math.PI * 2)
+              ctx.ellipse(0, 0, 5, 11, 0, 0, Math.PI * 2)
               ctx.fill()
               ctx.restore()
             }
           })
-          ctx.restore()
+          // Draw name and final votes over the podium after its face so the result stays readable.
+          ctx.fillStyle = '#ffffff'
+          ctx.font = '800 14px Arial'
+          ctx.shadowColor = '#000000'
+          ctx.shadowBlur = 7
+          ctx.fillText(person.name.slice(0, 18), pos.x, bottomY - 32)
+          ctx.fillStyle = '#9fefff'
+          ctx.font = '900 13px Arial'
+          ctx.fillText(person.votes.toLocaleString() + ' VOTES', pos.x, bottomY - 15)
+          ctx.shadowBlur = 0
         })
 
         // Every remaining participant gets a photo card in the final frame, not just the podium.
