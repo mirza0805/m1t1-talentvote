@@ -816,18 +816,71 @@ export default function App() {
           const portal=new THREE.Group();scene.add(portal);const archMat=new THREE.MeshStandardMaterial({color:'#15285c',metalness:.85,roughness:.2,emissive:'#247bff',emissiveIntensity:.7})
           ;[[0,5.15,-2.2,8.5,.18,.2],[-4.25,3.1,-2.2,.18,4.2,.2],[4.25,3.1,-2.2,.18,4.2,.2]].forEach(([x,y,z,w,h,d])=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),archMat);m.position.set(x,y,z);portal.add(m)})
           const archRing=new THREE.Mesh(new THREE.TorusGeometry(4.05,.035,10,120,Math.PI),new THREE.MeshBasicMaterial({color:'#a968ff'}));archRing.position.set(0,3.65,-2.1);archRing.rotation.z=Math.PI;portal.add(archRing)
-          const defs=[{rank:2,x:-3.05,h:1.75,w:2.65,color:'#43dfff',face:'#071536'},{rank:3,x:3.05,h:1.5,w:2.65,color:'#ffb46d',face:'#1a1027'},{rank:1,x:0,h:2.5,w:3.25,color:'#35dfff',face:'#06122f'}]
+          // Custom chamfered award podiums inspired by the supplied reference:
+          // broad beveled shields, dark metallic faces, luminous trim, oversized rank + laurel.
+          const numberTexture = (rank, color) => {
+            const cv=document.createElement('canvas');cv.width=256;cv.height=384
+            const g=cv.getContext('2d');g.textAlign='center';g.textBaseline='middle'
+            const grad=g.createLinearGradient(0,20,0,360);grad.addColorStop(0,'#ffffff');grad.addColorStop(.28,color);grad.addColorStop(.62,'#eaf6ff');grad.addColorStop(1,'#647fae')
+            g.font='italic 900 310px Arial';g.lineWidth=12;g.strokeStyle='#07142f';g.shadowColor=color;g.shadowBlur=24;g.strokeText(String(rank),128,196)
+            g.fillStyle=grad;g.fillText(String(rank),128,196)
+            const tx=new THREE.CanvasTexture(cv);tx.colorSpace=THREE.SRGBColorSpace;return tx
+          }
+          const shieldShape=(w,h)=>{
+            const s=new THREE.Shape();s.moveTo(-w*.38,0);s.lineTo(w*.38,0);s.lineTo(w*.5,h*.12);s.lineTo(w*.5,h*.78);s.lineTo(w*.38,h*.96);s.lineTo(w*.25,h);s.lineTo(-w*.25,h);s.lineTo(-w*.38,h*.96);s.lineTo(-w*.5,h*.78);s.lineTo(-w*.5,h*.12);s.closePath();return s
+          }
+          const defs=[
+            {rank:2,x:-3.18,h:1.92,w:2.72,color:'#b9dfff',face:'#07132f',edge:'#38cfff'},
+            {rank:3,x:3.18,h:1.68,w:2.72,color:'#ffc18a',face:'#1b1028',edge:'#ffad62'},
+            {rank:1,x:0,h:2.72,w:3.35,color:'#f2fbff',face:'#06112c',edge:'#32dfff'}
+          ]
           const podiums=defs.map(d=>{
-            const group=new THREE.Group();group.position.set(d.x,.65,.35);scene.add(group)
-            const body=new THREE.Mesh(new THREE.BoxGeometry(d.w,d.h,1.5),new THREE.MeshStandardMaterial({color:d.face,metalness:.88,roughness:.2,emissive:d.color,emissiveIntensity:.25}));body.position.y=d.h/2;group.add(body)
-            const cap=new THREE.Mesh(new THREE.BoxGeometry(d.w+.16,.16,1.62),new THREE.MeshStandardMaterial({color:'#c6f4ff',metalness:.95,roughness:.14,emissive:d.color,emissiveIntensity:.6}));cap.position.y=d.h+.02;group.add(cap)
-            const side=new THREE.Mesh(new THREE.BoxGeometry(.18,d.h,1.58),new THREE.MeshStandardMaterial({color:'#17285b',metalness:.8,emissive:d.color,emissiveIntensity:.55}));side.position.set(d.w/2+.04,d.h/2,0);group.add(side)
-            const edges=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(d.w+.02,d.h+.02,1.54)),new THREE.LineBasicMaterial({color:d.color}));edges.position.y=d.h/2;group.add(edges)
-            const rank=new THREE.Mesh(new THREE.PlaneGeometry(d.rank===1?1.35:1.05,d.rank===1?1.65:1.3),new THREE.MeshBasicMaterial({map:awardsTexture(String(d.rank),'',d.color),transparent:true,side:THREE.DoubleSide}));rank.position.set(0,d.h*.53,.77);group.add(rank)
-            const portrait=new THREE.Mesh(new THREE.PlaneGeometry(.92,.92),new THREE.MeshBasicMaterial({color:'#182b5a',transparent:true,side:THREE.DoubleSide}));portrait.position.set(0,d.h+.95,.5);group.add(portrait)
-            const plaque=new THREE.Mesh(new THREE.PlaneGeometry(d.w*.84,.52),new THREE.MeshBasicMaterial({color:'#07132e',transparent:true,opacity:.96}));plaque.position.set(0,d.h+.3,.84);group.add(plaque)
-            const name=new THREE.Mesh(new THREE.PlaneGeometry(d.w*.82,.5),new THREE.MeshBasicMaterial({transparent:true,side:THREE.DoubleSide}));name.position.set(0,d.h+.3,.86);group.add(name)
-            return {...d,group,portrait,name,nameTx:null,person:null,votes:null}
+            const group=new THREE.Group();group.position.set(d.x,.65,.4);scene.add(group)
+            const shape=shieldShape(d.w,d.h)
+            const geo=new THREE.ExtrudeGeometry(shape,{depth:.56,bevelEnabled:true,bevelSegments:5,steps:1,bevelSize:.12,bevelThickness:.12,curveSegments:8})
+            geo.computeVertexNormals()
+            const body=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:d.face,metalness:.92,roughness:.19,emissive:d.edge,emissiveIntensity:.22}))
+            body.position.z=-.28;group.add(body)
+            // Recessed front panel and double neon outline
+            const panel=new THREE.Mesh(new THREE.ShapeGeometry(shieldShape(d.w*.86,d.h*.84)),new THREE.MeshStandardMaterial({color:'#040b20',metalness:.7,roughness:.25,emissive:'#10275c',emissiveIntensity:.3,side:THREE.DoubleSide}))
+            panel.position.set(0,d.h*.08,.315);group.add(panel)
+            const outlineShape=shieldShape(d.w*.91,d.h*.89)
+            const outline=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.ShapeGeometry(outlineShape)),new THREE.LineBasicMaterial({color:d.edge}))
+            outline.position.set(0,d.h*.055,.34);group.add(outline)
+            const trim=new THREE.Mesh(new THREE.BoxGeometry(d.w+.2,.16,1.02),new THREE.MeshStandardMaterial({color:'#c9eaff',metalness:.98,roughness:.12,emissive:d.edge,emissiveIntensity:.8}))
+            trim.position.set(0,d.h+.02,.02);group.add(trim)
+            const sideRailMat=new THREE.MeshStandardMaterial({color:'#142c60',metalness:.92,roughness:.18,emissive:d.edge,emissiveIntensity:.7})
+            ;[-1,1].forEach(sign=>{
+              const rail=new THREE.Mesh(new THREE.BoxGeometry(.09,d.h*.72,.12),sideRailMat)
+              rail.position.set(sign*d.w*.43,d.h*.48,.43);group.add(rail)
+            })
+            const numTx=numberTexture(d.rank,d.color)
+            const rank=new THREE.Mesh(new THREE.PlaneGeometry(d.rank===1?1.05:.9,d.rank===1?1.75:1.5),new THREE.MeshBasicMaterial({map:numTx,transparent:true,side:THREE.DoubleSide}))
+            rank.position.set(0,d.h*.56,.43);group.add(rank)
+            // Curved laurel branches with individual metallic leaves framing the rank.
+            const laurelMat=new THREE.MeshStandardMaterial({color:'#d9f2ff',metalness:.85,roughness:.2,emissive:'#7abfff',emissiveIntensity:.28})
+            ;[-1,1].forEach(sign=>{
+              const points=[]
+              for(let k=0;k<=16;k++){const a=(-1.15+k/16*2.3);points.push(new THREE.Vector3(sign*(.58+.18*Math.cos(a)),d.h*.53-.02+(.73*Math.sin(a)),.45))}
+              const branch=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points),32,.018,6,false),laurelMat);group.add(branch)
+              for(let k=0;k<9;k++){
+                const a=-1.05+k*.255
+                const leaf=new THREE.Mesh(new THREE.SphereGeometry(.075,12,8),laurelMat)
+                leaf.scale.set(.65,1.9,.42)
+                leaf.position.set(sign*(.58+.18*Math.cos(a)),d.h*.53-.02+.73*Math.sin(a),.46)
+                leaf.rotation.z=sign*(-a*.55);group.add(leaf)
+              }
+            })
+            // Winner portrait is a glowing inset medallion at the top edge, not a detached floating circle.
+            const avatarRing=new THREE.Mesh(new THREE.TorusGeometry(.34,.045,10,48),new THREE.MeshBasicMaterial({color:d.edge}))
+            avatarRing.position.set(0,d.h+.62,.28);group.add(avatarRing)
+            const portrait=new THREE.Mesh(new THREE.CircleGeometry(.31,48),new THREE.MeshBasicMaterial({color:'#172a52',side:THREE.DoubleSide}))
+            portrait.position.set(0,d.h+.62,.32);group.add(portrait)
+            const plaque=new THREE.Mesh(new THREE.PlaneGeometry(d.w*.72,.38),new THREE.MeshBasicMaterial({color:'#030a1c',transparent:true,opacity:.98,side:THREE.DoubleSide}))
+            plaque.position.set(0,.25,.47);group.add(plaque)
+            const name=new THREE.Mesh(new THREE.PlaneGeometry(d.w*.7,.34),new THREE.MeshBasicMaterial({transparent:true,side:THREE.DoubleSide}))
+            name.position.set(0,.25,.49);group.add(name)
+            return {...d,group,portrait,name,nameTx:null,person:null,votes:null,avatarRing}
           })
           const crown=new THREE.Group();crown.position.set(0,5.45,.3);scene.add(crown)
           const base=new THREE.Mesh(new THREE.TorusGeometry(.72,.05,10,64),new THREE.MeshBasicMaterial({color:'#75eaff'}));base.rotation.x=Math.PI/2;crown.add(base)
