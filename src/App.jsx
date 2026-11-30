@@ -864,6 +864,50 @@ export default function App() {
         })
         ctx.restore()
 
+        // Animated drifting smoke + winner aura, matching the reference's neon blue/purple atmosphere.
+        ctx.save()
+        ctx.globalCompositeOperation = 'screen'
+        const smokePuffs = [
+          [110, 575, 155, 0.30], [260, 610, 180, 0.25], [440, 590, 145, 0.20],
+          [840, 590, 150, 0.22], [1030, 610, 190, 0.28], [1180, 570, 150, 0.30],
+          [350, 470, 115, 0.13], [930, 475, 125, 0.15]
+        ]
+        smokePuffs.forEach((puff, i) => {
+          const drift = Math.sin(progress * 15 + i * 1.7) * 36
+          const riseSmoke = (progress * 95 + i * 37) % 100
+          const x = puff[0] + drift
+          const y = puff[1] - riseSmoke
+          const radius = puff[2] * (0.78 + 0.18 * Math.sin(progress * 18 + i))
+          const fog = ctx.createRadialGradient(x, y, 3, x, y, radius)
+          fog.addColorStop(0, i % 2 ? 'rgba(142,105,255,' + puff[3] + ')' : 'rgba(74,205,255,' + puff[3] + ')')
+          fog.addColorStop(.48, i % 2 ? 'rgba(112,91,255,' + (puff[3] * .48) + ')' : 'rgba(65,152,255,' + (puff[3] * .45) + ')')
+          fog.addColorStop(1, 'rgba(30,70,180,0)')
+          ctx.fillStyle = fog
+          ctx.fillRect(x - radius, y - radius, radius * 2, radius * 2)
+        })
+        // Rotating luminous rings and a pulsing vertical energy column behind first place.
+        ctx.translate(640, 425)
+        for (let ring = 0; ring < 4; ring++) {
+          ctx.save()
+          ctx.rotate(progress * (ring % 2 ? -1 : 1) * (0.7 + ring * .18))
+          ctx.scale(1 + Math.sin(progress * 24 + ring) * .025, .62 + ring * .09)
+          ctx.beginPath()
+          ctx.arc(0, 0, 235 + ring * 30, 0, Math.PI * 2)
+          ctx.strokeStyle = ring % 2 ? 'rgba(174,100,255,.36)' : 'rgba(61,210,255,.42)'
+          ctx.lineWidth = ring === 0 ? 5 : 2
+          ctx.shadowColor = ring % 2 ? '#a76bff' : '#36dfff'
+          ctx.shadowBlur = 22
+          ctx.stroke()
+          ctx.restore()
+        }
+        const aura = ctx.createRadialGradient(0, -65, 12, 0, -65, 205)
+        aura.addColorStop(0, 'rgba(66,222,255,' + (.24 + shimmer * .12) + ')')
+        aura.addColorStop(.35, 'rgba(111,90,255,.16)')
+        aura.addColorStop(1, 'rgba(40,60,180,0)')
+        ctx.fillStyle = aura
+        ctx.fillRect(-230, -300, 460, 450)
+        ctx.restore()
+
         ctx.save()
         ctx.strokeStyle = 'rgba(255,220,150,.32)'
         ctx.lineWidth = 2
@@ -986,9 +1030,40 @@ export default function App() {
           ctx.shadowBlur = 13
           roundedRect(left + 10, bottomY - 13, 192, 5, 3, ctx.fillStyle)
           ctx.shadowBlur = 0
-          ctx.fillStyle = '#15172c'
+          ctx.fillStyle = '#080d2c'
           ctx.font = '900 29px Arial'
-          ctx.fillText(pos.place, pos.x, baseY + 49)
+          ctx.fillText(pos.place, pos.x, baseY + 35)
+          // Large engraved rank number with luminous laurel leaves like the reference artwork.
+          const rankNumber = String(index + 1)
+          ctx.save()
+          ctx.textAlign = 'center'
+          ctx.font = '900 78px Arial'
+          const numberChrome = ctx.createLinearGradient(pos.x, baseY + 40, pos.x, baseY + 112)
+          numberChrome.addColorStop(0, '#ffffff')
+          numberChrome.addColorStop(.48, index === 0 ? '#74efff' : '#dbe8ff')
+          numberChrome.addColorStop(1, index === 0 ? '#278cff' : pos.color)
+          ctx.fillStyle = numberChrome
+          ctx.shadowColor = index === 0 ? '#38cfff' : pos.color
+          ctx.shadowBlur = 20
+          ctx.fillText(rankNumber, pos.x, baseY + 108)
+          ctx.shadowBlur = 0
+          ;[-1, 1].forEach(side => {
+            for (let leaf = 0; leaf < 6; leaf++) {
+              const lx = pos.x + side * (48 + leaf * 5)
+              const ly = baseY + 101 - leaf * 10
+              ctx.save()
+              ctx.translate(lx, ly)
+              ctx.rotate(side * (0.35 + leaf * .08))
+              ctx.fillStyle = '#d9f5ff'
+              ctx.shadowColor = '#6bbcff'
+              ctx.shadowBlur = 7
+              ctx.beginPath()
+              ctx.ellipse(0, 0, 5, 12, 0, 0, Math.PI * 2)
+              ctx.fill()
+              ctx.restore()
+            }
+          })
+          ctx.restore()
         })
 
         // Every remaining participant gets a photo card in the final frame, not just the podium.
@@ -1060,30 +1135,43 @@ export default function App() {
         ctx.scale(1 + ease * 0.22, 1 + ease * 0.22)
         ctx.textAlign = 'center'
         const countdownNumber = Math.max(1, 3 - Math.floor(t * 3))
-        ctx.fillStyle = '#ffe7a6'
-        ctx.font = '900 ' + Math.round(25 + ease * 15) + 'px Arial'
-        ctx.shadowColor = '#ffb84d'
-        ctx.shadowBlur = 28
-        ctx.fillText('WINNERS REVEAL IN', 0, -86)
+        ctx.fillStyle = '#9fefff'
+        ctx.font = '900 ' + Math.round(23 + ease * 13) + 'px Arial'
+        ctx.shadowColor = '#38cfff'
+        ctx.shadowBlur = 26
+        ctx.fillText('WINNERS REVEAL IN', 0, -100)
         ctx.shadowBlur = 0
-        // Pulsing countdown ring and giant 3–2–1 numeral.
+        // Futuristic HUD countdown: metallic lettering, electric-blue rings and violet aura.
         ctx.beginPath()
-        ctx.arc(0, 5, 72 + Math.sin(t * Math.PI * 12) * 7, 0, Math.PI * 2)
-        ctx.strokeStyle = 'rgba(255,226,155,.88)'
+        ctx.arc(0, 0, 88 + Math.sin(t * Math.PI * 12) * 8, 0, Math.PI * 2)
+        ctx.strokeStyle = 'rgba(61,220,255,.92)'
         ctx.lineWidth = 5
-        ctx.shadowColor = '#62eaff'
-        ctx.shadowBlur = 22
+        ctx.shadowColor = '#55dfff'
+        ctx.shadowBlur = 24
+        ctx.stroke()
+        ctx.beginPath()
+        ctx.arc(0, 0, 104, -Math.PI * .78, Math.PI * (.78 + t * .44))
+        ctx.strokeStyle = 'rgba(177,102,255,.85)'
+        ctx.lineWidth = 8
         ctx.stroke()
         ctx.shadowBlur = 0
         ctx.fillStyle = '#ffffff'
-        ctx.font = '900 112px Arial'
-        ctx.shadowColor = '#a77aff'
+        ctx.font = '900 116px Arial'
+        const countChrome = ctx.createLinearGradient(0, -80, 0, 60)
+        countChrome.addColorStop(0, '#ffffff')
+        countChrome.addColorStop(.45, '#9deeff')
+        countChrome.addColorStop(1, '#5d7fff')
+        ctx.fillStyle = countChrome
+        ctx.shadowColor = '#4a8dff'
         ctx.shadowBlur = 34
-        ctx.fillText(String(countdownNumber), 0, 43)
+        ctx.fillText(String(countdownNumber), 0, 42)
         ctx.shadowBlur = 0
-        ctx.fillStyle = '#9ff4ff'
-        ctx.font = '900 26px Arial'
-        ctx.fillText('TOP 3', 0, 112)
+        ctx.fillStyle = '#d8c6ff'
+        ctx.font = '900 30px Arial'
+        ctx.shadowColor = '#a96cff'
+        ctx.shadowBlur = 20
+        ctx.fillText('TOP 3', 0, 145)
+        ctx.shadowBlur = 0
         ctx.restore()
         // Ranking bars sweep into the centre as the stage doors open.
         const top = ordered.slice(0, 3)
