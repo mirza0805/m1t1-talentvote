@@ -1002,6 +1002,39 @@ export default function App() {
         ctx.fillRect(-92, 58, 184, 12)
         ctx.restore()
 
+        // Wide circular three-step platform with glossy rings and mirrored floor.
+        ctx.save()
+        ctx.shadowColor = '#35dfff'
+        ctx.shadowBlur = 30
+        const platform = ctx.createLinearGradient(0, 610, 0, 690)
+        platform.addColorStop(0, '#c9f5ff')
+        platform.addColorStop(.16, '#254f91')
+        platform.addColorStop(.45, '#0b1741')
+        platform.addColorStop(1, '#03091d')
+        ctx.fillStyle = platform
+        ctx.beginPath()
+        ctx.ellipse(640, 625, 590, 62, 0, 0, Math.PI * 2)
+        ctx.fill()
+        ctx.strokeStyle = '#43e8ff'
+        ctx.lineWidth = 8
+        ctx.stroke()
+        ctx.shadowColor = '#a879ff'
+        ctx.strokeStyle = '#a879ff'
+        ctx.lineWidth = 4
+        ctx.beginPath()
+        ctx.ellipse(640, 650, 540, 43, 0, 0, Math.PI * 2)
+        ctx.stroke()
+        ctx.shadowBlur = 0
+        ctx.fillStyle = '#080e2c'
+        ctx.beginPath()
+        ctx.ellipse(640, 672, 505, 25, 0, 0, Math.PI * 2)
+        ctx.fill()
+        ctx.strokeStyle = 'rgba(100,210,255,.75)'
+        ctx.lineWidth = 3
+        ctx.stroke()
+        ctx.restore()
+
+
         // Three podiums are drawn as large solid award blocks, not the previous small columns.
         // Order is intentional: side podiums first, the oversized champion podium last.
         const podiums = [
@@ -1130,38 +1163,6 @@ export default function App() {
           ctx.fillText(p.votes.toLocaleString() + ' VOTES', p.x, p.bottom - 22)
           ctx.shadowBlur = 0
         })
-
-        // Wide circular three-step platform with glossy rings and mirrored floor.
-        ctx.save()
-        ctx.shadowColor = '#35dfff'
-        ctx.shadowBlur = 30
-        const platform = ctx.createLinearGradient(0, 610, 0, 690)
-        platform.addColorStop(0, '#c9f5ff')
-        platform.addColorStop(.16, '#254f91')
-        platform.addColorStop(.45, '#0b1741')
-        platform.addColorStop(1, '#03091d')
-        ctx.fillStyle = platform
-        ctx.beginPath()
-        ctx.ellipse(640, 625, 590, 62, 0, 0, Math.PI * 2)
-        ctx.fill()
-        ctx.strokeStyle = '#43e8ff'
-        ctx.lineWidth = 8
-        ctx.stroke()
-        ctx.shadowColor = '#a879ff'
-        ctx.strokeStyle = '#a879ff'
-        ctx.lineWidth = 4
-        ctx.beginPath()
-        ctx.ellipse(640, 650, 540, 43, 0, 0, Math.PI * 2)
-        ctx.stroke()
-        ctx.shadowBlur = 0
-        ctx.fillStyle = '#080e2c'
-        ctx.beginPath()
-        ctx.ellipse(640, 672, 505, 25, 0, 0, Math.PI * 2)
-        ctx.fill()
-        ctx.strokeStyle = 'rgba(100,210,255,.75)'
-        ctx.lineWidth = 3
-        ctx.stroke()
-        ctx.restore()
 
         // Every remaining participant gets a photo card in the final frame, not just the podium.
         const remaining = ordered.slice(3)
