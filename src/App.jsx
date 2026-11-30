@@ -791,6 +791,79 @@ export default function App() {
         stageGlow.addColorStop(1, 'rgba(5,8,30,0)')
         ctx.fillStyle = stageGlow
         ctx.fillRect(0, 0, 1280, 720)
+
+        // 3D award-show portal, LED trusses and a perspective stage floor.
+        ctx.save()
+        const portal = ctx.createLinearGradient(180, 160, 1100, 440)
+        portal.addColorStop(0, '#4deaff')
+        portal.addColorStop(.48, '#b58aff')
+        portal.addColorStop(1, '#ffd86b')
+        ctx.lineWidth = 16
+        ctx.strokeStyle = portal
+        ctx.shadowColor = '#8a6bff'
+        ctx.shadowBlur = 30
+        ctx.beginPath()
+        ctx.moveTo(205, 430); ctx.lineTo(205, 245)
+        ctx.quadraticCurveTo(205, 175, 280, 175)
+        ctx.lineTo(1000, 175)
+        ctx.quadraticCurveTo(1075, 175, 1075, 245)
+        ctx.lineTo(1075, 430)
+        ctx.stroke()
+        ctx.shadowBlur = 0
+        // Twin illuminated side towers with stacked LED segments.
+        ;[185, 1095].forEach((x, side) => {
+          const tower = ctx.createLinearGradient(x, 220, x + 28, 500)
+          tower.addColorStop(0, '#fff0b2')
+          tower.addColorStop(.35, side ? '#35e8ff' : '#b58aff')
+          tower.addColorStop(1, '#5735e8')
+          roundedRect(x, 225, 28, 260, 9, tower)
+          for (let j = 0; j < 9; j++) {
+            ctx.fillStyle = j % 2 ? 'rgba(255,255,255,.75)' : 'rgba(255,220,100,.9)'
+            roundedRect(x + 5, 238 + j * 27, 18, 4, 2, ctx.fillStyle)
+          }
+        })
+        // Deep perspective floor: top plane, front fascia and converging light lanes.
+        const floorGrad = ctx.createLinearGradient(0, 430, 0, 690)
+        floorGrad.addColorStop(0, '#382078')
+        floorGrad.addColorStop(.48, '#191b56')
+        floorGrad.addColorStop(1, '#070d2b')
+        ctx.fillStyle = floorGrad
+        ctx.beginPath()
+        ctx.moveTo(145, 425); ctx.lineTo(1135, 425); ctx.lineTo(1280, 670); ctx.lineTo(0, 670)
+        ctx.closePath(); ctx.fill()
+        ctx.strokeStyle = 'rgba(91,232,255,.65)'
+        ctx.lineWidth = 3
+        ctx.beginPath()
+        ctx.moveTo(145, 425); ctx.lineTo(0, 670)
+        ctx.moveTo(1135, 425); ctx.lineTo(1280, 670)
+        ctx.stroke()
+        for (let lane = -5; lane <= 5; lane++) {
+          ctx.strokeStyle = lane % 2 ? 'rgba(173,142,255,.20)' : 'rgba(255,218,112,.25)'
+          ctx.lineWidth = 2
+          ctx.beginPath()
+          ctx.moveTo(640 + lane * 55, 425)
+          ctx.lineTo(640 + lane * 125, 670)
+          ctx.stroke()
+        }
+        for (let row = 0; row < 5; row++) {
+          const y = 450 + row * row * 8
+          ctx.strokeStyle = 'rgba(120,210,255,' + (0.18 + row * .035) + ')'
+          ctx.beginPath(); ctx.moveTo(100 - row * 20, y); ctx.lineTo(1180 + row * 20, y); ctx.stroke()
+        }
+        // Animated overhead beams sweep across the winner portal.
+        ;[320, 640, 960].forEach((x, i) => {
+          ctx.save()
+          ctx.translate(x, 180)
+          ctx.rotate(Math.sin(progress * 12 + i * 2) * .22)
+          const beam = ctx.createLinearGradient(0, 0, 0, 390)
+          beam.addColorStop(0, 'rgba(255,255,255,.42)')
+          beam.addColorStop(1, 'rgba(105,220,255,0)')
+          ctx.fillStyle = beam
+          ctx.beginPath(); ctx.moveTo(-13, 0); ctx.lineTo(13, 0); ctx.lineTo(155, 390); ctx.lineTo(-155, 390); ctx.closePath(); ctx.fill()
+          ctx.restore()
+        })
+        ctx.restore()
+
         ctx.save()
         ctx.strokeStyle = 'rgba(255,220,150,.32)'
         ctx.lineWidth = 2
@@ -872,12 +945,47 @@ export default function App() {
           grad.addColorStop(1, pos.dark)
           ctx.save()
           ctx.shadowColor = pos.color
-          ctx.shadowBlur = index === 0 ? 25 : 13
-          roundedRect(pos.x - 106, baseY, 212, pos.height, 15, grad)
+          ctx.shadowBlur = index === 0 ? 28 : 16
+          // Beveled top, thick front face and angled side make each podium read as 3D.
+          const left = pos.x - 106, right = pos.x + 106, topY = baseY, bottomY = baseY + pos.height
+          const depth = 20
+          const frontGrad = ctx.createLinearGradient(left, topY, right, bottomY)
+          frontGrad.addColorStop(0, pos.color)
+          frontGrad.addColorStop(.42, pos.dark)
+          frontGrad.addColorStop(1, '#15143e')
+          ctx.fillStyle = frontGrad
+          ctx.beginPath()
+          ctx.moveTo(left, topY); ctx.lineTo(right, topY)
+          ctx.lineTo(right, bottomY); ctx.lineTo(left, bottomY); ctx.closePath(); ctx.fill()
+          const sideGrad = ctx.createLinearGradient(right, topY - depth, right + depth, bottomY)
+          sideGrad.addColorStop(0, '#fff0b8')
+          sideGrad.addColorStop(.3, pos.color)
+          sideGrad.addColorStop(1, pos.dark)
+          ctx.fillStyle = sideGrad
+          ctx.beginPath()
+          ctx.moveTo(right, topY); ctx.lineTo(right + depth, topY - depth)
+          ctx.lineTo(right + depth, bottomY - depth); ctx.lineTo(right, bottomY); ctx.closePath(); ctx.fill()
+          const topGrad = ctx.createLinearGradient(left, topY - depth, right, topY)
+          topGrad.addColorStop(0, '#fff8d9')
+          topGrad.addColorStop(.45, pos.color)
+          topGrad.addColorStop(1, pos.dark)
+          ctx.fillStyle = topGrad
+          ctx.beginPath()
+          ctx.moveTo(left, topY); ctx.lineTo(right, topY)
+          ctx.lineTo(right + depth, topY - depth); ctx.lineTo(left + depth, topY - depth)
+          ctx.closePath(); ctx.fill()
           ctx.restore()
-          ctx.strokeStyle = 'rgba(255,255,255,.58)'
-          ctx.lineWidth = 1
-          ctx.strokeRect(pos.x - 92, baseY + 12, 184, pos.height - 24)
+          // Metallic trim and animated LED strips.
+          ctx.strokeStyle = 'rgba(255,255,255,.75)'
+          ctx.lineWidth = 2
+          ctx.beginPath()
+          ctx.moveTo(left + 8, topY + 8); ctx.lineTo(right - 8, topY + 8)
+          ctx.lineTo(right - 8, bottomY - 8); ctx.lineTo(left + 8, bottomY - 8); ctx.closePath(); ctx.stroke()
+          ctx.fillStyle = index === 0 ? '#fff0a5' : '#75eaff'
+          ctx.shadowColor = ctx.fillStyle
+          ctx.shadowBlur = 13
+          roundedRect(left + 10, bottomY - 13, 192, 5, 3, ctx.fillStyle)
+          ctx.shadowBlur = 0
           ctx.fillStyle = '#15172c'
           ctx.font = '900 29px Arial'
           ctx.fillText(pos.place, pos.x, baseY + 49)
@@ -951,15 +1059,31 @@ export default function App() {
         ctx.rotate((1 - t) * 0.20)
         ctx.scale(1 + ease * 0.22, 1 + ease * 0.22)
         ctx.textAlign = 'center'
+        const countdownNumber = Math.max(1, 3 - Math.floor(t * 3))
         ctx.fillStyle = '#ffe7a6'
-        ctx.font = '900 ' + Math.round(30 + ease * 20) + 'px Arial'
+        ctx.font = '900 ' + Math.round(25 + ease * 15) + 'px Arial'
         ctx.shadowColor = '#ffb84d'
-        ctx.shadowBlur = 30
-        ctx.fillText('THE FINAL REVEAL', 0, -35)
+        ctx.shadowBlur = 28
+        ctx.fillText('WINNERS REVEAL IN', 0, -86)
+        ctx.shadowBlur = 0
+        // Pulsing countdown ring and giant 3–2–1 numeral.
+        ctx.beginPath()
+        ctx.arc(0, 5, 72 + Math.sin(t * Math.PI * 12) * 7, 0, Math.PI * 2)
+        ctx.strokeStyle = 'rgba(255,226,155,.88)'
+        ctx.lineWidth = 5
+        ctx.shadowColor = '#62eaff'
+        ctx.shadowBlur = 22
+        ctx.stroke()
         ctx.shadowBlur = 0
         ctx.fillStyle = '#ffffff'
-        ctx.font = '900 58px Arial'
-        ctx.fillText('TOP 3', 0, 38)
+        ctx.font = '900 112px Arial'
+        ctx.shadowColor = '#a77aff'
+        ctx.shadowBlur = 34
+        ctx.fillText(String(countdownNumber), 0, 43)
+        ctx.shadowBlur = 0
+        ctx.fillStyle = '#9ff4ff'
+        ctx.font = '900 26px Arial'
+        ctx.fillText('TOP 3', 0, 112)
         ctx.restore()
         // Ranking bars sweep into the centre as the stage doors open.
         const top = ordered.slice(0, 3)
