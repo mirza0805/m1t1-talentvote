@@ -797,108 +797,377 @@ export default function App() {
         const tx=new THREE.CanvasTexture(cv);tx.colorSpace=THREE.SRGBColorSpace;return tx
       }
       const initAwards3D = () => {
-        if(webglAwards) return webglAwards
+        if (webglAwards) return webglAwards
         try {
-          const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,preserveDrawingBuffer:true})
-          renderer.setSize(1280,720,false);renderer.setPixelRatio(1);renderer.outputColorSpace=THREE.SRGBColorSpace
-          renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.35
-          const scene=new THREE.Scene();scene.background=new THREE.Color('#030615');scene.fog=new THREE.FogExp2('#080b27',.027)
-          const camera=new THREE.PerspectiveCamera(38,1280/720,.1,100);camera.position.set(0,6.6,17.8);camera.lookAt(0,2.35,0)
-          scene.add(new THREE.AmbientLight('#b9d8ff',2))
-          const key=new THREE.DirectionalLight('#e9f8ff',4);key.position.set(-5,9,8);scene.add(key)
-          const blue=new THREE.PointLight('#24dfff',90,18);blue.position.set(-5,3.5,2);scene.add(blue)
-          const violet=new THREE.PointLight('#a45aff',90,18);violet.position.set(5,3.5,-1);scene.add(violet)
-          const floor=new THREE.Mesh(new THREE.PlaneGeometry(40,40),new THREE.MeshStandardMaterial({color:'#080d2c',metalness:.8,roughness:.22}));floor.rotation.x=-Math.PI/2;floor.position.y=-.05;scene.add(floor)
-          for(let i=-8;i<=8;i++){const l=new THREE.Mesh(new THREE.BoxGeometry(.018,.01,24),new THREE.MeshBasicMaterial({color:i%2?'#6846d8':'#168eff',transparent:true,opacity:.45}));l.position.set(i*1.25,.01,-3);scene.add(l)}
-          const platform=new THREE.Group();scene.add(platform)
-          ;[[6.7,.32,.16,'#101b4a'],[6.25,.2,.39,'#1a2a60'],[5.85,.16,.54,'#060e2d']].forEach(([r,h,y,col])=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r*1.04,h,96),new THREE.MeshStandardMaterial({color:col,metalness:.9,roughness:.2,emissive:'#1646a0',emissiveIntensity:.25}));m.position.y=y;platform.add(m)})
-          ;[6.65,6.22,5.82].forEach((r,i)=>{const ring=new THREE.Mesh(new THREE.TorusGeometry(r,i===0?.045:.025,10,120),new THREE.MeshBasicMaterial({color:i===1?'#b16cff':'#34dfff'}));ring.rotation.x=Math.PI/2;ring.position.y=.38+i*.12;platform.add(ring)})
-          const portal=new THREE.Group();scene.add(portal);const archMat=new THREE.MeshStandardMaterial({color:'#15285c',metalness:.85,roughness:.2,emissive:'#247bff',emissiveIntensity:.7})
-          ;[[0,5.15,-2.2,8.5,.18,.2],[-4.25,3.1,-2.2,.18,4.2,.2],[4.25,3.1,-2.2,.18,4.2,.2]].forEach(([x,y,z,w,h,d])=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),archMat);m.position.set(x,y,z);portal.add(m)})
-          const archRing=new THREE.Mesh(new THREE.TorusGeometry(4.05,.035,10,120,Math.PI),new THREE.MeshBasicMaterial({color:'#a968ff'}));archRing.position.set(0,3.65,-2.1);archRing.rotation.z=Math.PI;portal.add(archRing)
-          // Custom chamfered award podiums inspired by the supplied reference:
-          // broad beveled shields, dark metallic faces, luminous trim, oversized rank + laurel.
-          const numberTexture = (rank, color) => {
-            const cv=document.createElement('canvas');cv.width=256;cv.height=384
-            const g=cv.getContext('2d');g.textAlign='center';g.textBaseline='middle'
-            const grad=g.createLinearGradient(0,20,0,360);grad.addColorStop(0,'#ffffff');grad.addColorStop(.28,color);grad.addColorStop(.62,'#eaf6ff');grad.addColorStop(1,'#647fae')
-            g.font='italic 900 310px Arial';g.lineWidth=12;g.strokeStyle='#07142f';g.shadowColor=color;g.shadowBlur=24;g.strokeText(String(rank),128,196)
-            g.fillStyle=grad;g.fillText(String(rank),128,196)
-            const tx=new THREE.CanvasTexture(cv);tx.colorSpace=THREE.SRGBColorSpace;return tx
+          const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, preserveDrawingBuffer: true })
+          renderer.setSize(1280, 720, false)
+          renderer.setPixelRatio(1)
+          renderer.outputColorSpace = THREE.SRGBColorSpace
+          renderer.toneMapping = THREE.ACESFilmicToneMapping
+          renderer.toneMappingExposure = 1.08
+          renderer.shadowMap.enabled = true
+          renderer.shadowMap.type = THREE.PCFSoftShadowMap
+
+          const scene = new THREE.Scene()
+          scene.background = new THREE.Color('#03050d')
+          scene.fog = new THREE.FogExp2('#080d20', .018)
+          const camera = new THREE.PerspectiveCamera(36, 1280 / 720, .1, 100)
+          camera.position.set(0, 6.4, 20)
+          camera.lookAt(0, 2.75, 0)
+
+          scene.add(new THREE.HemisphereLight('#c7e5ff', '#111426', 1.05))
+          scene.add(new THREE.AmbientLight('#a5b7d5', .42))
+          const key = new THREE.DirectionalLight('#fff2d8', 3.1)
+          key.position.set(-7, 12, 9)
+          key.castShadow = true
+          key.shadow.mapSize.set(2048, 2048)
+          key.shadow.camera.left = -12
+          key.shadow.camera.right = 12
+          key.shadow.camera.top = 12
+          key.shadow.camera.bottom = -8
+          key.shadow.bias = -.00025
+          scene.add(key)
+
+          const blue = new THREE.PointLight('#39cfff', 95, 22)
+          blue.position.set(-6, 4.2, 3)
+          scene.add(blue)
+          const violet = new THREE.PointLight('#9b72ff', 88, 22)
+          violet.position.set(6, 4, -1)
+          scene.add(violet)
+          const warm = new THREE.PointLight('#ffd69a', 52, 16)
+          warm.position.set(0, 7, 4)
+          scene.add(warm)
+
+          // A real awards-stage environment: curved LED wall, overhead truss and glossy floor.
+          const wallCanvas = document.createElement('canvas')
+          wallCanvas.width = 1024
+          wallCanvas.height = 512
+          const wallCtx = wallCanvas.getContext('2d')
+          const wallGrad = wallCtx.createLinearGradient(0, 0, 1024, 512)
+          wallGrad.addColorStop(0, '#080d1e')
+          wallGrad.addColorStop(.5, '#10172d')
+          wallGrad.addColorStop(1, '#08091b')
+          wallCtx.fillStyle = wallGrad
+          wallCtx.fillRect(0, 0, 1024, 512)
+          for (let x = 0; x < 1024; x += 8) {
+            wallCtx.fillStyle = x % 24 === 0 ? 'rgba(100,190,255,.10)' : 'rgba(255,255,255,.025)'
+            wallCtx.fillRect(x, 0, 2, 512)
           }
-          const shieldShape=(w,h)=>{
-            const s=new THREE.Shape();s.moveTo(-w*.38,0);s.lineTo(w*.38,0);s.lineTo(w*.5,h*.12);s.lineTo(w*.5,h*.78);s.lineTo(w*.38,h*.96);s.lineTo(w*.25,h);s.lineTo(-w*.25,h);s.lineTo(-w*.38,h*.96);s.lineTo(-w*.5,h*.78);s.lineTo(-w*.5,h*.12);s.closePath();return s
-          }
-          const defs=[
-            {rank:2,x:-3.18,h:1.92,w:2.72,color:'#b9dfff',face:'#07132f',edge:'#38cfff'},
-            {rank:3,x:3.18,h:1.68,w:2.72,color:'#ffc18a',face:'#1b1028',edge:'#ffad62'},
-            {rank:1,x:0,h:2.72,w:3.35,color:'#f2fbff',face:'#06112c',edge:'#32dfff'}
+          const wallGlow = wallCtx.createRadialGradient(512, 250, 20, 512, 250, 480)
+          wallGlow.addColorStop(0, 'rgba(60,150,255,.22)')
+          wallGlow.addColorStop(.52, 'rgba(105,65,180,.12)')
+          wallGlow.addColorStop(1, 'rgba(0,0,0,0)')
+          wallCtx.fillStyle = wallGlow
+          wallCtx.fillRect(0, 0, 1024, 512)
+          const wallTexture = new THREE.CanvasTexture(wallCanvas)
+          wallTexture.colorSpace = THREE.SRGBColorSpace
+          const wall = new THREE.Mesh(
+            new THREE.PlaneGeometry(21, 8),
+            new THREE.MeshBasicMaterial({ map: wallTexture, side: THREE.DoubleSide })
+          )
+          wall.position.set(0, 4.25, -5.8)
+          scene.add(wall)
+
+          const trussMat = new THREE.MeshStandardMaterial({ color: '#202b42', metalness: .88, roughness: .28 })
+          const trussTop = new THREE.Mesh(new THREE.BoxGeometry(19, .22, .32), trussMat)
+          trussTop.position.set(0, 8.15, -2.9)
+          scene.add(trussTop)
+          ;[-8.8, -5.9, -3, 0, 3, 5.9, 8.8].forEach((x, i) => {
+            const fixture = new THREE.Mesh(
+              new THREE.CylinderGeometry(.16, .22, .42, 24),
+              new THREE.MeshStandardMaterial({ color: '#c4d2e5', metalness: .94, roughness: .18, emissive: i % 2 ? '#173b78' : '#5a3c85', emissiveIntensity: .28 })
+            )
+            fixture.rotation.x = Math.PI / 2
+            fixture.position.set(x, 7.95, -2.65)
+            scene.add(fixture)
+          })
+
+          // Soft volumetric spot beams and their matching stage lights.
+          ;[[-6.8, '#5bdfff'], [0, '#fff0d0'], [6.8, '#a98aff']].forEach(([x, color], i) => {
+            const spot = new THREE.SpotLight(color, 155, 24, .34, .72, 1.2)
+            spot.position.set(x, 8, 4)
+            spot.target.position.set(x * .38, 1.1, 0)
+            spot.castShadow = i === 1
+            scene.add(spot)
+            scene.add(spot.target)
+            const beam = new THREE.Mesh(
+              new THREE.ConeGeometry(2.15, 8.6, 40, 1, true),
+              new THREE.MeshBasicMaterial({ color, transparent: true, opacity: .055, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending })
+            )
+            beam.position.set(x * .72, 3.85, .8)
+            beam.rotation.x = Math.PI
+            scene.add(beam)
+          })
+
+          const floor = new THREE.Mesh(
+            new THREE.PlaneGeometry(60, 60),
+            new THREE.MeshPhysicalMaterial({ color: '#080d1c', metalness: .72, roughness: .19, clearcoat: 1, clearcoatRoughness: .12 })
+          )
+          floor.rotation.x = -Math.PI / 2
+          floor.position.y = -.06
+          floor.receiveShadow = true
+          scene.add(floor)
+
+          // Three broad concentric platform tiers, finished in dark polished metal.
+          const platform = new THREE.Group()
+          scene.add(platform)
+          const platformLayers = [
+            { radius: 6.9, height: .28, y: .12, color: '#10182c', metalness: .9, roughness: .2 },
+            { radius: 6.42, height: .2, y: .34, color: '#17223d', metalness: .88, roughness: .17 },
+            { radius: 5.98, height: .16, y: .52, color: '#080f22', metalness: .92, roughness: .15 }
           ]
-          const podiums=defs.map(d=>{
-            const group=new THREE.Group();group.position.set(d.x,.65,.4);scene.add(group)
-            const shape=shieldShape(d.w,d.h)
-            const geo=new THREE.ExtrudeGeometry(shape,{depth:.56,bevelEnabled:true,bevelSegments:5,steps:1,bevelSize:.12,bevelThickness:.12,curveSegments:8})
-            geo.computeVertexNormals()
-            const body=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:d.face,metalness:.92,roughness:.19,emissive:d.edge,emissiveIntensity:.22}))
-            body.position.z=-.28;group.add(body)
-            // Recessed front panel and double neon outline
-            const panel=new THREE.Mesh(new THREE.ShapeGeometry(shieldShape(d.w*.86,d.h*.84)),new THREE.MeshStandardMaterial({color:'#040b20',metalness:.7,roughness:.25,emissive:'#10275c',emissiveIntensity:.3,side:THREE.DoubleSide}))
-            panel.position.set(0,d.h*.08,.315);group.add(panel)
-            const outlineShape=shieldShape(d.w*.91,d.h*.89)
-            const outline=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.ShapeGeometry(outlineShape)),new THREE.LineBasicMaterial({color:d.edge}))
-            outline.position.set(0,d.h*.055,.34);group.add(outline)
-            const trim=new THREE.Mesh(new THREE.BoxGeometry(d.w+.2,.16,1.02),new THREE.MeshStandardMaterial({color:'#c9eaff',metalness:.98,roughness:.12,emissive:d.edge,emissiveIntensity:.8}))
-            trim.position.set(0,d.h+.02,.02);group.add(trim)
-            const sideRailMat=new THREE.MeshStandardMaterial({color:'#142c60',metalness:.92,roughness:.18,emissive:d.edge,emissiveIntensity:.7})
-            ;[-1,1].forEach(sign=>{
-              const rail=new THREE.Mesh(new THREE.BoxGeometry(.09,d.h*.72,.12),sideRailMat)
-              rail.position.set(sign*d.w*.43,d.h*.48,.43);group.add(rail)
+          platformLayers.forEach((layer, i) => {
+            const mesh = new THREE.Mesh(
+              new THREE.CylinderGeometry(layer.radius, layer.radius + .16, layer.height, 128, 1),
+              new THREE.MeshPhysicalMaterial({ color: layer.color, metalness: layer.metalness, roughness: layer.roughness, clearcoat: 1, clearcoatRoughness: .1, emissive: i === 1 ? '#102a5d' : '#07152d', emissiveIntensity: .12 })
+            )
+            mesh.position.y = layer.y
+            mesh.receiveShadow = true
+            mesh.castShadow = true
+            platform.add(mesh)
+          })
+          ;[
+            { r: 6.78, y: .27, color: '#b5d9ef', tube: .035 },
+            { r: 6.35, y: .45, color: '#4e9fff', tube: .026 },
+            { r: 5.95, y: .61, color: '#b78aff', tube: .022 }
+          ].forEach(ring => {
+            const mesh = new THREE.Mesh(
+              new THREE.TorusGeometry(ring.r, ring.tube, 12, 160),
+              new THREE.MeshStandardMaterial({ color: ring.color, metalness: .96, roughness: .16, emissive: ring.color, emissiveIntensity: .38 })
+            )
+            mesh.rotation.x = Math.PI / 2
+            mesh.position.y = ring.y
+            platform.add(mesh)
+          })
+
+          const roundedShape = (w, h, r) => {
+            const s = new THREE.Shape()
+            s.moveTo(-w / 2 + r, 0)
+            s.lineTo(w / 2 - r, 0)
+            s.quadraticCurveTo(w / 2, 0, w / 2, r)
+            s.lineTo(w / 2, h - r)
+            s.quadraticCurveTo(w / 2, h, w / 2 - r, h)
+            s.lineTo(-w / 2 + r, h)
+            s.quadraticCurveTo(-w / 2, h, -w / 2, h - r)
+            s.lineTo(-w / 2, r)
+            s.quadraticCurveTo(-w / 2, 0, -w / 2 + r, 0)
+            s.closePath()
+            return s
+          }
+          const makeExtruded = (w, h, depth, material, bevel) => {
+            const geometry = new THREE.ExtrudeGeometry(roundedShape(w, h, Math.min(.16, w * .055)), {
+              depth,
+              bevelEnabled: true,
+              bevelSegments: 4,
+              steps: 1,
+              bevelSize: bevel,
+              bevelThickness: bevel,
+              curveSegments: 8
             })
-            const numTx=numberTexture(d.rank,d.color)
-            const rank=new THREE.Mesh(new THREE.PlaneGeometry(d.rank===1?1.05:.9,d.rank===1?1.75:1.5),new THREE.MeshBasicMaterial({map:numTx,transparent:true,side:THREE.DoubleSide}))
-            rank.position.set(0,d.h*.56,.43);group.add(rank)
-            // Curved laurel branches with individual metallic leaves framing the rank.
-            const laurelMat=new THREE.MeshStandardMaterial({color:'#d9f2ff',metalness:.85,roughness:.2,emissive:'#7abfff',emissiveIntensity:.28})
-            ;[-1,1].forEach(sign=>{
-              const points=[]
-              for(let k=0;k<=16;k++){const a=(-1.15+k/16*2.3);points.push(new THREE.Vector3(sign*(.58+.18*Math.cos(a)),d.h*.53-.02+(.73*Math.sin(a)),.45))}
-              const branch=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points),32,.018,6,false),laurelMat);group.add(branch)
-              for(let k=0;k<9;k++){
-                const a=-1.05+k*.255
-                const leaf=new THREE.Mesh(new THREE.SphereGeometry(.075,12,8),laurelMat)
-                leaf.scale.set(.65,1.9,.42)
-                leaf.position.set(sign*(.58+.18*Math.cos(a)),d.h*.53-.02+.73*Math.sin(a),.46)
-                leaf.rotation.z=sign*(-a*.55);group.add(leaf)
+            geometry.computeVertexNormals()
+            return new THREE.Mesh(geometry, material)
+          }
+          const numberTexture = (rank, color) => {
+            const cv = document.createElement('canvas')
+            cv.width = 256
+            cv.height = 384
+            const g = cv.getContext('2d')
+            g.textAlign = 'center'
+            g.textBaseline = 'middle'
+            const grad = g.createLinearGradient(0, 28, 0, 360)
+            grad.addColorStop(0, '#ffffff')
+            grad.addColorStop(.2, '#dce8f5')
+            grad.addColorStop(.42, color)
+            grad.addColorStop(.68, '#758da9')
+            grad.addColorStop(.84, '#f7fbff')
+            grad.addColorStop(1, '#52657f')
+            g.font = 'italic 900 310px Georgia,serif'
+            g.lineWidth = 12
+            g.strokeStyle = '#07101f'
+            g.shadowColor = color
+            g.shadowBlur = 18
+            g.strokeText(String(rank), 128, 196)
+            g.fillStyle = grad
+            g.fillText(String(rank), 128, 196)
+            const tx = new THREE.CanvasTexture(cv)
+            tx.colorSpace = THREE.SRGBColorSpace
+            return tx
+          }
+
+          const defs = [
+            { rank: 2, x: -3.55, h: 1.78, w: 2.62, d: 1.72, color: '#a9dfff', edge: '#47cfff', face: '#0a1428' },
+            { rank: 3, x: 3.55, h: 1.48, w: 2.62, d: 1.72, color: '#ffc79c', edge: '#b58aff', face: '#111329' },
+            { rank: 1, x: 0, h: 2.58, w: 3.12, d: 1.92, color: '#f4fbff', edge: '#68e7ff', face: '#071326' }
+          ]
+          const podiums = defs.map(d => {
+            const group = new THREE.Group()
+            group.position.set(d.x, .60, .45)
+            scene.add(group)
+
+            const bodyMat = new THREE.MeshPhysicalMaterial({ color: d.face, metalness: .84, roughness: .23, clearcoat: .92, clearcoatRoughness: .13, emissive: d.edge, emissiveIntensity: .045 })
+            const body = makeExtruded(d.w, d.h, d.d, bodyMat, .075)
+            body.position.z = -d.d / 2
+            body.castShadow = true
+            body.receiveShadow = true
+            group.add(body)
+
+            const baseMat = new THREE.MeshPhysicalMaterial({ color: '#18253b', metalness: .96, roughness: .16, clearcoat: 1, emissive: d.edge, emissiveIntensity: .12 })
+            const base = makeExtruded(d.w + .18, .2, d.d + .18, baseMat, .045)
+            base.position.set(0, -.17, -(d.d + .18) / 2)
+            base.castShadow = true
+            group.add(base)
+
+            const topCap = makeExtruded(d.w + .13, .12, d.d + .12,
+              new THREE.MeshPhysicalMaterial({ color: '#c4d4e5', metalness: .98, roughness: .13, clearcoat: 1, emissive: d.edge, emissiveIntensity: .16 }), .035)
+            topCap.position.set(0, d.h - .04, -(d.d + .12) / 2)
+            topCap.castShadow = true
+            group.add(topCap)
+
+            // Recessed architectural front panel with a narrow machined-metal perimeter.
+            const panel = makeExtruded(d.w * .82, d.h * .83, .045,
+              new THREE.MeshPhysicalMaterial({ color: '#050b18', metalness: .72, roughness: .22, clearcoat: .85, emissive: '#10284b', emissiveIntensity: .12, side: THREE.DoubleSide }), .025)
+            panel.position.set(0, .12, d.d / 2 + .018)
+            group.add(panel)
+            const trimMat = new THREE.MeshStandardMaterial({ color: d.edge, metalness: .95, roughness: .17, emissive: d.edge, emissiveIntensity: .42 })
+            ;[-1, 1].forEach(sign => {
+              const rail = new THREE.Mesh(new THREE.BoxGeometry(.045, d.h * .72, .055), trimMat)
+              rail.position.set(sign * (d.w * .42), d.h * .51, d.d / 2 + .07)
+              group.add(rail)
+            })
+            const topLine = new THREE.Mesh(new THREE.BoxGeometry(d.w * .72, .025, .035), trimMat)
+            topLine.position.set(0, d.h * .88, d.d / 2 + .07)
+            group.add(topLine)
+
+            const numTx = numberTexture(d.rank, d.color)
+            const rank = new THREE.Mesh(
+              new THREE.PlaneGeometry(d.rank === 1 ? 1.18 : 1.02, d.rank === 1 ? 1.68 : 1.45),
+              new THREE.MeshBasicMaterial({ map: numTx, transparent: true, side: THREE.DoubleSide })
+            )
+            rank.position.set(0, d.h * .57, d.d / 2 + .095)
+            group.add(rank)
+
+            // Fine metallic laurel leaves sit on the face, framing the embossed rank.
+            const laurelMat = new THREE.MeshPhysicalMaterial({ color: '#dce8f3', metalness: .94, roughness: .19, clearcoat: .9, emissive: d.edge, emissiveIntensity: .1 })
+            ;[-1, 1].forEach(sign => {
+              const points = []
+              for (let k = 0; k <= 18; k++) {
+                const a = -1.12 + k / 18 * 2.24
+                points.push(new THREE.Vector3(sign * (.64 + .15 * Math.cos(a)), d.h * .56 + .68 * Math.sin(a), d.d / 2 + .105))
+              }
+              group.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points), 36, .014, 6, false), laurelMat))
+              for (let k = 0; k < 9; k++) {
+                const a = -1.02 + k * .255
+                const leaf = new THREE.Mesh(new THREE.SphereGeometry(.068, 16, 12), laurelMat)
+                leaf.scale.set(.58, 1.85, .42)
+                leaf.position.set(sign * (.64 + .15 * Math.cos(a)), d.h * .56 + .68 * Math.sin(a), d.d / 2 + .115)
+                leaf.rotation.z = sign * (-a * .58)
+                group.add(leaf)
               }
             })
-            // Winner portrait is a glowing inset medallion at the top edge, not a detached floating circle.
-            const avatarRing=new THREE.Mesh(new THREE.TorusGeometry(.34,.045,10,48),new THREE.MeshBasicMaterial({color:d.edge}))
-            avatarRing.position.set(0,d.h+.62,.28);group.add(avatarRing)
-            const portrait=new THREE.Mesh(new THREE.CircleGeometry(.31,48),new THREE.MeshBasicMaterial({color:'#172a52',side:THREE.DoubleSide}))
-            portrait.position.set(0,d.h+.62,.32);group.add(portrait)
-            const plaque=new THREE.Mesh(new THREE.PlaneGeometry(d.w*.72,.38),new THREE.MeshBasicMaterial({color:'#030a1c',transparent:true,opacity:.98,side:THREE.DoubleSide}))
-            plaque.position.set(0,.25,.47);group.add(plaque)
-            const name=new THREE.Mesh(new THREE.PlaneGeometry(d.w*.7,.34),new THREE.MeshBasicMaterial({transparent:true,side:THREE.DoubleSide}))
-            name.position.set(0,.25,.49);group.add(name)
-            return {...d,group,portrait,name,nameTx:null,person:null,votes:null,avatarRing}
+
+            const avatarRing = new THREE.Mesh(
+              new THREE.TorusGeometry(.36, .045, 12, 64),
+              new THREE.MeshStandardMaterial({ color: d.edge, metalness: .88, roughness: .16, emissive: d.edge, emissiveIntensity: .7 })
+            )
+            avatarRing.position.set(0, d.h + .53, d.d / 2 + .08)
+            group.add(avatarRing)
+            const portrait = new THREE.Mesh(
+              new THREE.CircleGeometry(.315, 64),
+              new THREE.MeshBasicMaterial({ color: '#17243d', side: THREE.DoubleSide })
+            )
+            portrait.position.set(0, d.h + .53, d.d / 2 + .1)
+            group.add(portrait)
+
+            const plaque = new THREE.Mesh(
+              new THREE.PlaneGeometry(d.w * .76, .38),
+              new THREE.MeshStandardMaterial({ color: '#020711', metalness: .48, roughness: .28, side: THREE.DoubleSide })
+            )
+            plaque.position.set(0, .34, d.d / 2 + .085)
+            group.add(plaque)
+            const name = new THREE.Mesh(
+              new THREE.PlaneGeometry(d.w * .72, .34),
+              new THREE.MeshBasicMaterial({ transparent: true, side: THREE.DoubleSide })
+            )
+            name.position.set(0, .34, d.d / 2 + .105)
+            group.add(name)
+            return { ...d, group, portrait, name, nameTx: null, person: null, votes: null, avatarRing }
           })
-          const crown=new THREE.Group();crown.position.set(0,5.45,.3);scene.add(crown)
-          const base=new THREE.Mesh(new THREE.TorusGeometry(.72,.05,10,64),new THREE.MeshBasicMaterial({color:'#75eaff'}));base.rotation.x=Math.PI/2;crown.add(base)
-          const pts=[[-.68,0],[-.55,.55],[-.25,.22],[0,.82],[.25,.22],[.55,.55],[.68,0]].map(([x,y])=>new THREE.Vector3(x,y,0));crown.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:'#c5f8ff'})))
-          const halo=new THREE.Mesh(new THREE.TorusGeometry(1.75,.025,8,90),new THREE.MeshBasicMaterial({color:'#a66cff'}));halo.rotation.x=Math.PI/2;halo.position.y=-.35;crown.add(halo)
-          const sm=document.createElement('canvas');sm.width=128;sm.height=128;const sg=sm.getContext('2d');const grad=sg.createRadialGradient(64,64,2,64,64,62);grad.addColorStop(0,'rgba(180,220,255,.4)');grad.addColorStop(.4,'rgba(105,130,255,.2)');grad.addColorStop(1,'rgba(90,70,220,0)');sg.fillStyle=grad;sg.fillRect(0,0,128,128)
-          const smokeTx=new THREE.CanvasTexture(sm);const smoke=[]
-          for(let i=0;i<34;i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:smokeTx,color:i%2?'#a46bff':'#50dfff',transparent:true,opacity:.65,depthWrite:false,blending:THREE.AdditiveBlending}));s.position.set((Math.random()-.5)*11,.3+Math.random()*3,(Math.random()-.5)*3);s.scale.set(1.4+Math.random()*1.5,1.7+Math.random()*2,1);scene.add(s);smoke.push({s,x:s.position.x,y:s.position.y,seed:Math.random()*6.28})}
-          const title=new THREE.Mesh(new THREE.PlaneGeometry(4.7,1.25),new THREE.MeshBasicMaterial({map:awardsTexture('TOP 3','WINNERS','#a7eaff'),transparent:true,side:THREE.DoubleSide}));title.position.set(0,6.35,-2);scene.add(title)
-          webglAwards={renderer,scene,camera,podiums,crown,halo,smoke,platform,blue,violet};return webglAwards
-        }catch(err){console.warn('3D podium unavailable; using fallback',err);return null}
+
+          // A solid sculpted crown and a separate holographic halo above the champion.
+          const crown = new THREE.Group()
+          crown.position.set(0, 5.45, .42)
+          scene.add(crown)
+          const crownShape = new THREE.Shape()
+          crownShape.moveTo(-.78, 0)
+          crownShape.lineTo(-.63, .62)
+          crownShape.lineTo(-.28, .28)
+          crownShape.lineTo(0, .94)
+          crownShape.lineTo(.28, .28)
+          crownShape.lineTo(.63, .62)
+          crownShape.lineTo(.78, 0)
+          crownShape.closePath()
+          const crownMesh = new THREE.Mesh(
+            new THREE.ExtrudeGeometry(crownShape, { depth: .16, bevelEnabled: true, bevelSegments: 5, bevelSize: .055, bevelThickness: .055 }),
+            new THREE.MeshPhysicalMaterial({ color: '#e5c77c', metalness: .98, roughness: .13, clearcoat: 1, emissive: '#bd873c', emissiveIntensity: .22 })
+          )
+          crownMesh.position.set(0, -.12, -.08)
+          crown.add(crownMesh)
+          const crownBase = new THREE.Mesh(new THREE.CylinderGeometry(.79, .84, .18, 64), new THREE.MeshPhysicalMaterial({ color: '#d8e8f3', metalness: .98, roughness: .12, clearcoat: 1 }))
+          crownBase.position.y = -.12
+          crown.add(crownBase)
+          ;[-.48, 0, .48].forEach((x, i) => {
+            const gem = new THREE.Mesh(new THREE.OctahedronGeometry(i === 1 ? .13 : .095, 1), new THREE.MeshPhysicalMaterial({ color: i === 1 ? '#e8fbff' : '#8beaff', metalness: .55, roughness: .12, emissive: '#3bbfff', emissiveIntensity: .5 }))
+            gem.position.set(x, i === 1 ? .56 : .31, .04)
+            crown.add(gem)
+          })
+          const halo = new THREE.Mesh(
+            new THREE.TorusGeometry(1.42, .025, 10, 120),
+            new THREE.MeshBasicMaterial({ color: '#a77bff', transparent: true, opacity: .85 })
+          )
+          halo.rotation.x = Math.PI / 2
+          halo.position.set(0, -.28, 0)
+          crown.add(halo)
+
+          const smokeCanvas = document.createElement('canvas')
+          smokeCanvas.width = 128
+          smokeCanvas.height = 128
+          const smokeCtx = smokeCanvas.getContext('2d')
+          const smokeGrad = smokeCtx.createRadialGradient(64, 64, 2, 64, 64, 62)
+          smokeGrad.addColorStop(0, 'rgba(190,220,255,.34)')
+          smokeGrad.addColorStop(.4, 'rgba(100,130,255,.18)')
+          smokeGrad.addColorStop(1, 'rgba(70,80,180,0)')
+          smokeCtx.fillStyle = smokeGrad
+          smokeCtx.fillRect(0, 0, 128, 128)
+          const smokeTexture = new THREE.CanvasTexture(smokeCanvas)
+          const smoke = []
+          for (let i = 0; i < 26; i++) {
+            const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: smokeTexture, color: i % 2 ? '#987aff' : '#55dfff', transparent: true, opacity: .35, depthWrite: false, blending: THREE.AdditiveBlending }))
+            sprite.position.set((Math.random() - .5) * 12, .4 + Math.random() * 2.8, (Math.random() - .5) * 3)
+            sprite.scale.set(1.5 + Math.random() * 1.3, 1.5 + Math.random() * 1.8, 1)
+            scene.add(sprite)
+            smoke.push({ s: sprite, x: sprite.position.x, y: sprite.position.y, seed: Math.random() * 6.28 })
+          }
+
+          const title = new THREE.Mesh(
+            new THREE.PlaneGeometry(5.2, 1.05),
+            new THREE.MeshBasicMaterial({ map: awardsTexture('TOP 3', 'WINNERS', '#a7eaff'), transparent: true, side: THREE.DoubleSide })
+          )
+          title.position.set(0, 7.05, -2.1)
+          scene.add(title)
+
+          webglAwards = { renderer, scene, camera, podiums, crown, halo, smoke, platform, blue, violet }
+          return webglAwards
+        } catch (err) {
+          console.warn('3D podium unavailable; using fallback', err)
+          return null
+        }
       }
       const drawThreeAwards = (ordered,progress) => {
         const s=initAwards3D();if(!s)return false
         const t=progress*30;s.crown.position.y=5.45+Math.sin(t*1.8)*.12;s.crown.rotation.y=Math.sin(t*.6)*.16;s.halo.rotation.z=t*.55;s.platform.rotation.y=Math.sin(t*.15)*.025;s.blue.intensity=78+Math.sin(t*3)*18;s.violet.intensity=80+Math.cos(t*2.7)*20
         s.smoke.forEach(({s:sp,x,y,seed})=>{sp.position.x=x+Math.sin(t*.7+seed)*.7;sp.position.y=.2+((y+t*.24)%4);sp.position.z=Math.sin(t*.45+seed)*1.2;sp.material.opacity=.45+.25*Math.sin(t*1.3+seed)})
         const winners=ordered.slice(0,3)
-        s.podiums.forEach(p=>{const person=winners[p.rank-1];p.group.position.y=.65+Math.sin(t*1.5+p.rank)*.025;if(!person){p.group.visible=false;return}p.group.visible=true
+        s.podiums.forEach(p=>{const person=winners[p.rank-1];p.group.position.y=.60+Math.sin(t*1.5+p.rank)*.018;if(!person){p.group.visible=false;return}p.group.visible=true
           if(p.person!==person||p.votes!==person.votes){p.person=person;p.votes=person.votes
             const tx=awardsTexture((person.name||'Winner').slice(0,18),person.votes.toLocaleString()+' VOTES',p.color);if(p.nameTx)p.nameTx.dispose();p.nameTx=tx;p.name.material.map=tx;p.name.material.needsUpdate=true
             if(person.image){const cv=document.createElement('canvas');cv.width=256;cv.height=256;const g=cv.getContext('2d');g.beginPath();g.arc(128,128,124,0,Math.PI*2);g.clip();const im=person.image,scale=Math.max(256/im.width,256/im.height),sw=256/scale,sh=256/scale;g.drawImage(im,(im.width-sw)/2,(im.height-sh)/2,sw,sh,0,0,256,256);const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;if(p.portrait.material.map)p.portrait.material.map.dispose();p.portrait.material.map=tex;p.portrait.material.needsUpdate=true}
