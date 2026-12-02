@@ -165,7 +165,7 @@ export default function App() {
 
   async function saveVoterProfile(e) {
     e.preventDefault()
-    const fullName = voterFullName.trim().replace(/\\s+/g, ' ')
+    const fullName = voterFullName.trim().replace(/\s+/g, ' ')
     if (!user || fullName.length < 3 || fullName.length > 120) return notify('Sila masukkan nama penuh (3 hingga 120 aksara).')
     if (!voterNameConsent) return notify('Sila sahkan persetujuan penggunaan nama untuk Lucky Draw.')
     setLoading(true)
