@@ -107,6 +107,8 @@ export default function App() {
   const [liveCountdown, setLiveCountdown] = useState(null)
   const [liveLoading, setLiveLoading] = useState(false)
   const [liveConnection, setLiveConnection] = useState('')
+  const [liveVideoReveal, setLiveVideoReveal] = useState(false)
+  const [liveVideoError, setLiveVideoError] = useState(false)
 
   const competition = competitions.find(c => c.id === selected)
   const totalVotes = Object.values(totals).reduce((a, b) => a + b, 0)
@@ -2593,11 +2595,40 @@ export default function App() {
               </div>
             )}
             {liveDraw && liveCountdown === null && (
-              <div className="lucky-winner-reveal public-live-winners">
-                <span className="lucky-winner-kicker">CABUTAN SELESAI</span>
-                <h3>{liveDraw.prize_label}</h3>
-                <p>{liveDraw.competition_name}</p>
-                {(liveDraw.winners || []).map(w => <div className="lucky-winner-row" key={w.winner_order}><span>#{w.winner_order}</span><strong>{w.display_label}</strong><small>PEMENANG</small></div>)}
+              <div className="public-race-reveal">
+                <div className="public-race-video-frame">
+                  {!liveVideoError ? (
+                    <video
+                      key={liveDraw.id}
+                      className="public-race-video"
+                      src="https://drive.google.com/uc?export=download&id=14yx9Q7nb9rTkRnIVluXrZwVhLuMYeY21"
+                      controls
+                      playsInline
+                      preload="metadata"
+                      onTimeUpdate={e => setLiveVideoReveal(e.currentTarget.currentTime >= 9)}
+                      onError={() => setLiveVideoError(true)}
+                      onPlay={() => setLiveVideoReveal(false)}
+                    />
+                  ) : (
+                    <div className="public-race-video-error">
+                      <strong>VIDEO TIDAK DAPAT DIMUATKAN</strong>
+                      <span>Pastikan pautan Google Drive membenarkan akses kepada sesiapa yang mempunyai pautan.</span>
+                    </div>
+                  )}
+                  {liveVideoReveal && (
+                    <div className="public-race-winner-overlay" aria-live="polite">
+                      <span>🏁 LUCKY DRAW WINNER</span>
+                      {(liveDraw.winners || []).map(w => (
+                        <strong key={w.winner_order}>{w.display_label}</strong>
+                      ))}
+                    </div>
+                  )}
+                </div>
+                <div className="public-race-caption">
+                  <strong>{liveDraw.prize_label}</strong>
+                  <span>{liveDraw.competition_name}</span>
+                  <small>Nama pemenang akan muncul selepas saat ke-9 apabila pelumba emas melepasi garisan penamat.</small>
+                </div>
                 <p className="public-live-privacy">Nama pemenang dipaparkan kepada semua penonton. E-mel dan maklumat akaun dirahsiakan.</p>
               </div>
             )}
