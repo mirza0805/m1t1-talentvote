@@ -200,6 +200,7 @@ export default function App() {
       await new Promise(resolve => window.setTimeout(resolve, 900))
     }
     setLuckyCountdown(0)
+    await new Promise(resolve => window.setTimeout(resolve, 650))
     setLuckyResult(data)
     setLuckyCountdown(null)
     setLuckyDrawing(false)
@@ -2388,7 +2389,7 @@ export default function App() {
               </div>
             )}
 
-            {user && !isAdmin && !voteReceipt && (
+            {user && !isAdmin && (
               <div className="voter-name-card">
                 {voterProfileLoading ? <p>Memuatkan profil pengundi...</p> : voterProfileSaved ? (
                   <p className="voter-name-saved"><CheckCircle size={16} /> Nama pengundi: <strong>{voterFullName}</strong></p>
