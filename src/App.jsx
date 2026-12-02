@@ -2367,12 +2367,18 @@ export default function App() {
 ]
 
   return (
-    <div className="app">
+    <div className="app" data-symbol={votifySymbol?.code || undefined} style={votifySymbol ? { "--symbol-color": votifySymbol.color, "--symbol-light": votifySymbol.light } : undefined}>
       <header className="site-header">
         <div className="brand">
           <div className="logo"><img src="/votify-logo.svg" alt="Votify logo" /></div>
           <div><h1>Votify</h1><p>VOTE • SUPPORT • CELEBRATE</p></div>
         </div>
+        {user && !isAdmin && votifySymbol && (
+          <div className="votify-symbol-badge" aria-label={`Your assigned Votify symbol: ${votifySymbol.name}`}>
+            <span className="votify-symbol-icon" aria-hidden="true">{votifySymbol.shape}</span>
+            <span><small>YOUR VOTIFY THEME</small><strong>{votifySymbol.name}</strong></span>
+          </div>
+        )}
         <nav className="top-nav" aria-label="Main navigation">
           <button className={tab === 'home' ? 'active' : ''} onClick={() => setTab('home')}><span>⌂</span> Home</button>
           <button className={tab === 'vote' ? 'active' : ''} onClick={() => setTab('vote')}><Trophy size={18} /> Competition</button>
