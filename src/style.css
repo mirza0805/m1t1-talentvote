@@ -1068,3 +1068,25 @@ footer span{color:#5b21f5}
 .public-live-privacy{margin-top:18px!important;color:#9eb2d4!important;font-size:10px!important}
 @keyframes live-indicator{0%,100%{opacity:.45;transform:scale(.8)}50%{opacity:1;transform:scale(1.35)}}
 @media(max-width:600px){.public-live-draw{padding:16px}.public-live-head h2{font-size:20px}.public-live-empty{padding:32px 15px}}
+
+
+/* Cinematic Lucky Draw spinning-wheel reveal */
+.lucky-wheel-stage{gap:13px;min-height:450px;padding:28px 16px 24px;border-color:#8cecff;background:radial-gradient(ellipse at 50% 42%,#244d8b 0,#171a52 48%,#070a1d 100%)}
+.lucky-wheel-stage.is-spinning:before{animation-duration:3.5s}
+.lucky-wheel-wrap{position:relative;width:min( min(74vw, 286px), 286px);aspect-ratio:1;margin:10px auto 2px;display:grid;place-items:center;filter:drop-shadow(0 0 20px #53eaff77) drop-shadow(0 12px 18px #0009)}
+.lucky-wheel-wrap:before{content:"";position:absolute;inset:-9px;border:5px solid #ffe6a1;border-radius:50%;box-shadow:0 0 0 4px #9c5dff,0 0 25px #ffdc7b99,inset 0 0 15px #fff8}
+.lucky-wheel{position:relative;width:100%;height:100%;border-radius:50%;border:7px solid #fff2c4;background:conic-gradient(#ffcf58 0deg 30deg,#f34c82 30deg 60deg,#8057ff 60deg 90deg,#31c9e8 90deg 120deg,#39d6a3 120deg 150deg,#ff914d 150deg 180deg,#ffcf58 180deg 210deg,#f34c82 210deg 240deg,#8057ff 240deg 270deg,#31c9e8 270deg 300deg,#39d6a3 300deg 330deg,#ff914d 330deg 360deg);box-shadow:inset 0 0 0 4px #fff8, inset 0 0 28px #17113e88;transform:rotate(0deg)}
+.lucky-wheel:before{content:"";position:absolute;inset:0;border-radius:50%;background:repeating-conic-gradient(from -1deg,#fff9 0deg 1deg,transparent 1deg 30deg);mask:radial-gradient(circle,transparent 0 13%,#000 14% 100%)}
+.lucky-wheel:after{content:"";position:absolute;inset:12px;border:2px dashed #fff9;border-radius:50%}
+.lucky-wheel-hub{position:absolute;z-index:2;left:50%;top:50%;width:24%;aspect-ratio:1;transform:translate(-50%,-50%);display:grid;place-items:center;border-radius:50%;border:4px solid #fff0bf;background:radial-gradient(circle at 35% 28%,#fff5c5,#e8a92e 48%,#8a4b12);box-shadow:0 0 0 4px #21134d,0 0 20px #ffe18b;color:#291547;font:1000 26px Orbitron,sans-serif}
+.lucky-wheel-pointer{position:absolute;z-index:4;top:-14px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:17px solid transparent;border-right:17px solid transparent;border-top:0;border-bottom:36px solid #fff0b0;filter:drop-shadow(0 3px 3px #0009)}
+.lucky-wheel-pointer:after{content:"";position:absolute;left:-8px;top:7px;width:0;height:0;border-left:8px solid transparent;border-right:8px solid transparent;border-bottom:18px solid #ff5b80}
+.lucky-wheel-stage.is-spinning .lucky-wheel{animation:lucky-wheel-spin 12s cubic-bezier(.08,.72,.12,1) both}
+@keyframes lucky-wheel-spin{0%{transform:rotate(0deg)}12%{transform:rotate(250deg)}55%{transform:rotate(1450deg)}82%{transform:rotate(2100deg)}100%{transform:rotate(2520deg)}}
+.lucky-race-lights{display:flex;justify-content:center;gap:9px;margin:4px 0}
+.lucky-race-lights i{width:7px;height:7px;border-radius:50%;background:#ffe28a;box-shadow:0 0 12px #ffe28a;animation:lucky-light-pulse .7s ease-in-out infinite alternate}
+.lucky-race-lights i:nth-child(even){animation-delay:.35s;background:#65edff;box-shadow:0 0 12px #65edff}
+@keyframes lucky-light-pulse{from{opacity:.25;transform:scale(.7)}to{opacity:1;transform:scale(1.35)}}
+.lucky-wheel-caption{font-size:9px;letter-spacing:2px;font-weight:900;color:#ffe8ad;text-shadow:0 0 12px #ffcf68}
+@media(max-width:520px){.lucky-wheel-stage{min-height:410px;padding:24px 12px}.lucky-wheel-wrap{width:min(70vw,250px)}}
+@media(prefers-reduced-motion:reduce){.lucky-wheel-stage.is-spinning .lucky-wheel,.lucky-race-lights i{animation:none!important}}
