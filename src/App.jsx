@@ -306,6 +306,11 @@ export default function App() {
   }, [selected])
 
   useEffect(() => {
+    setLiveVideoReveal(false)
+    setLiveVideoError(false)
+  }, [liveDraw?.id])
+
+  useEffect(() => {
     let active = true
     async function loadVoterProfile() {
       if (!user || isAdmin) { setVoterProfileSaved(false); setVoterProfileLoading(false); return }
