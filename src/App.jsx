@@ -309,6 +309,19 @@ export default function App() {
     }
   }, [tab, liveCompetitionId])
 
+  // Never let a failed or blocked Google Drive video hide the server-confirmed winners.
+  useEffect(() => {
+    if (!liveDraw) {
+      setLiveVideoReveal(false)
+      setLiveVideoError(false)
+      return
+    }
+    setLiveVideoReveal(false)
+    setLiveVideoError(false)
+    const revealFallback = window.setTimeout(() => setLiveVideoReveal(true), 9000)
+    return () => window.clearTimeout(revealFallback)
+  }, [liveDraw?.id])
+
   useEffect(() => {
     let mounted = true
     async function initialize() {
