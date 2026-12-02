@@ -2519,7 +2519,7 @@ export default function App() {
                   <button type="button" className={adminSection === 'lucky' ? 'active' : ''} onClick={() => { setAdminSection('lucky'); refreshLuckyDrawOverview() }}>🎁 LUCKY DRAW</button>
                 </div>
 
-                {competition && (
+                {adminSection === 'management' && competition && (
                   <div className="edit-competition">
                     <div className="edit-title"><Pencil size={16} /><strong>EDIT SELECTED COMPETITION</strong></div>
                     <form onSubmit={renameCompetition} className="inline-edit">
@@ -2530,12 +2530,14 @@ export default function App() {
                   </div>
                 )}
 
+                {adminSection === 'management' && <>
                 <h3>Create Competition</h3>
                 <form onSubmit={createCompetition}>
                   <input placeholder="Competition name" value={newCompetition}
                     onChange={e => setNewCompetition(e.target.value)} required />
                   <button className="primary form-button"><Plus size={14} /> CREATE COMPETITION</button>
                 </form>
+                </>}
 
                 {competition && (
                   <>
