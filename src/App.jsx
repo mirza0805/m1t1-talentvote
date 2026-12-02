@@ -52,9 +52,40 @@ function getDeviceKey() {
   return key
 }
 
+const VOTIFY_SYMBOLS = [
+  { code: 'red-triangle', name: 'Red Triangle', shape: '▲', color: '#ef4444', light: '#fca5a5', videoUrl: '' },
+  { code: 'cyan-cube', name: 'Cyan Cube', shape: '◆', color: '#06b6d4', light: '#a5f3fc', videoUrl: '' },
+  { code: 'lime-sphere', name: 'Lime Sphere', shape: '●', color: '#84cc16', light: '#d9f99d', videoUrl: '' },
+  { code: 'purple-star', name: 'Purple Star', shape: '★', color: '#a855f7', light: '#e9d5ff', videoUrl: '' },
+  { code: 'orange-hexagon', name: 'Orange Hexagon', shape: '⬢', color: '#f97316', light: '#fed7aa', videoUrl: '' }
+]
+const VOTIFY_SYMBOL_VIDEO_URLS = {
+  'red-triangle': 'https://vhqpynrmqmmuykeyrcch.supabase.co/storage/v1/object/public/lucky-draw-videos/nov/47309.mp4',
+  'cyan-cube': 'https://vhqpynrmqmmuykeyrcch.supabase.co/storage/v1/object/public/lucky-draw-videos/nov/47310.mp4',
+  'lime-sphere': 'https://vhqpynrmqmmuykeyrcch.supabase.co/storage/v1/object/public/lucky-draw-videos/nov/47311.mp4',
+  'purple-star': 'https://vhqpynrmqmmuykeyrcch.supabase.co/storage/v1/object/public/lucky-draw-videos/nov/47312.mp4',
+  'orange-hexagon': 'https://vhqpynrmqmmuykeyrcch.supabase.co/storage/v1/object/public/lucky-draw-videos/nov/47313.mp4'
+}
+const DEFAULT_LUCKY_VIDEO_URL = VOTIFY_SYMBOL_VIDEO_URLS['orange-hexagon']
+const SYMBOL_CODES = new Set(VOTIFY_SYMBOLS.map(item => item.code))
+function getStoredVotifySymbol(userId) {
+  if (!userId) return null
+  const key = `votify_symbol_${userId}`
+  try {
+    const stored = localStorage.getItem(key)
+    if (stored && SYMBOL_CODES.has(stored)) return VOTIFY_SYMBOLS.find(item => item.code === stored)
+    const chosen = VOTIFY_SYMBOLS[Math.floor(Math.random() * VOTIFY_SYMBOLS.length)]
+    localStorage.setItem(key, chosen.code)
+    return chosen
+  } catch {
+    return VOTIFY_SYMBOLS[Math.floor(Math.random() * VOTIFY_SYMBOLS.length)]
+  }
+}
+
 export default function App() {
   const [tab, setTab] = useState('home')
   const [user, setUser] = useState(null)
+  const [votifySymbol, setVotifySymbol] = useState(null)
   const [isAdmin, setIsAdmin] = useState(false)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -98,6 +129,7 @@ export default function App() {
   const [luckyCountdown, setLuckyCountdown] = useState(null)
   const [luckyPendingResult, setLuckyPendingResult] = useState(null)
   const [luckyVideoReveal, setLuckyVideoReveal] = useState(false)
+  const [luckyVideoSource, setLuckyVideoSource] = useState(DEFAULT_LUCKY_VIDEO_URL)
   const [luckyVideoError, setLuckyVideoError] = useState(false)
   const [luckyWheelNames, setLuckyWheelNames] = useState([])
   const [adminSection, setAdminSection] = useState('management')
@@ -112,6 +144,10 @@ export default function App() {
   const [liveConnection, setLiveConnection] = useState('')
   const [liveVideoReveal, setLiveVideoReveal] = useState(false)
   const [liveVideoError, setLiveVideoError] = useState(false)
+
+  useEffect(() => {
+    setVotifySymbol(user && !isAdmin ? getStoredVotifySymbol(user.id) : null)
+  }, [user, isAdmin])
 
   const competition = competitions.find(c => c.id === selected)
   const totalVotes = Object.values(totals).reduce((a, b) => a + b, 0)
@@ -181,7 +217,7 @@ export default function App() {
     if (!user || fullName.length < 3 || fullName.length > 120) return notify('Sila masukkan nama penuh (3 hingga 120 aksara).')
     if (!voterNameConsent) return notify('Sila sahkan persetujuan penggunaan nama untuk Lucky Draw.')
     setLoading(true)
-    const { error } = await supabase.from('voter_profiles').upsert({ user_id: user.id, full_name: fullName, updated_at: new Date().toISOString() }, { onConflict: 'user_id' })
+    const { error } = await supabase.from('voter_profiles').upsert({ user_id: user.id, full_name: fullName, symbol_code: votifySymbol?.code || getStoredVotifySymbol(user.id)?.code, updated_at: new Date().toISOString() }, { onConflict: 'user_id' })
     setLoading(false)
     if (error) return notify('Nama tidak dapat disimpan: ' + error.message)
     setVoterFullName(fullName)
@@ -214,8 +250,17 @@ export default function App() {
       setLuckyCountdown(null)
       return notify('Lucky Draw failed: ' + error.message)
     }
-    // Server-selected winners stay hidden until the race video reaches 9 seconds.
-    setLuckyPendingResult(data)
+    // Load the public-safe winner payload including the assigned symbol code.
+    const { data: publicDraw, error: publicDrawError } = await supabase.rpc('get_public_lucky_draw', {
+      p_competition_id: selected
+    })
+    const drawForReveal = !publicDrawError && publicDraw ? publicDraw : data
+    const firstWinner = drawForReveal?.winners?.[0]
+    const symbolCode = SYMBOL_CODES.has(firstWinner?.symbol_code) ? firstWinner.symbol_code : 'orange-hexagon'
+    const selectedVideo = VOTIFY_SYMBOL_VIDEO_URLS[symbolCode] || DEFAULT_LUCKY_VIDEO_URL
+    setLuckyVideoSource(selectedVideo)
+    // Winner data stays hidden until the selected race clip reaches 9 seconds.
+    setLuckyPendingResult(drawForReveal)
   }
 
   useEffect(() => {
@@ -231,11 +276,23 @@ export default function App() {
     async function loadVoterProfile() {
       if (!user || isAdmin) { setVoterProfileSaved(false); setVoterProfileLoading(false); return }
       setVoterProfileLoading(true)
-      const { data, error } = await supabase.from('voter_profiles').select('full_name').eq('user_id', user.id).maybeSingle()
+      const { data, error } = await supabase.from('voter_profiles').select('full_name,symbol_code').eq('user_id', user.id).maybeSingle()
       if (!active) return
       if (error) notify('Could not load your voter profile: ' + error.message)
       setVoterFullName(data?.full_name || '')
       setVoterProfileSaved(!!data?.full_name)
+      if (data?.symbol_code && SYMBOL_CODES.has(data.symbol_code)) {
+        const savedSymbol = VOTIFY_SYMBOLS.find(item => item.code === data.symbol_code)
+        setVotifySymbol(savedSymbol)
+        try { localStorage.setItem(`votify_symbol_${user.id}`, savedSymbol.code) } catch {}
+      } else if (user && !isAdmin) {
+        const assignedSymbol = getStoredVotifySymbol(user.id)
+        setVotifySymbol(assignedSymbol)
+        if (data?.full_name && assignedSymbol) {
+          const { error: symbolSaveError } = await supabase.from('voter_profiles').update({ symbol_code: assignedSymbol.code }).eq('user_id', user.id)
+          if (symbolSaveError) console.warn('Votify symbol profile sync pending migration:', symbolSaveError.message)
+        }
+      }
       setVoterProfileLoading(false)
     }
     loadVoterProfile()
@@ -2341,12 +2398,18 @@ export default function App() {
 ]
 
   return (
-    <div className="app">
+    <div className="app" data-symbol={votifySymbol?.code || undefined} style={votifySymbol ? { "--symbol-color": votifySymbol.color, "--symbol-light": votifySymbol.light } : undefined}>
       <header className="site-header">
         <div className="brand">
           <div className="logo"><img src="/votify-logo.svg" alt="Votify logo" /></div>
           <div><h1>Votify</h1><p>VOTE • SUPPORT • CELEBRATE</p></div>
         </div>
+        {user && !isAdmin && votifySymbol && (
+          <div className="votify-symbol-badge" aria-label={`Your assigned Votify symbol: ${votifySymbol.name}`}>
+            <span className="votify-symbol-icon" aria-hidden="true">{votifySymbol.shape}</span>
+            <span><small>YOUR VOTIFY THEME</small><strong>{votifySymbol.name}</strong></span>
+          </div>
+        )}
         <nav className="top-nav" aria-label="Main navigation">
           <button className={tab === 'home' ? 'active' : ''} onClick={() => setTab('home')}><span>⌂</span> Home</button>
           <button className={tab === 'vote' ? 'active' : ''} onClick={() => setTab('vote')}><Trophy size={18} /> Competition</button>
@@ -2801,7 +2864,7 @@ export default function App() {
                             {!luckyVideoError ? (
                               <video
                                 className="public-race-video"
-                                src="https://drive.google.com/uc?export=download&id=14yx9Q7nb9rTkRnIVluXrZwVhLuMYeY21"
+                                src={luckyVideoSource}
                                 autoPlay
                                 controls
                                 playsInline
@@ -2823,13 +2886,16 @@ export default function App() {
                             ) : (
                               <div className="public-race-video-error">
                                 <strong>VIDEO TIDAK DAPAT DIMUATKAN</strong>
-                                <span>Pastikan video Google Drive ditetapkan kepada “Anyone with the link”. Pemenang belum dipaparkan.</span>
+                                <span>Semak sambungan internet atau cuba semula. Pemenang belum dipaparkan.</span>
                               </div>
                             )}
                             {luckyVideoReveal && luckyResult && (
-                              <div className="public-race-winner-overlay" aria-live="polite">
+                              <div className="public-race-winner-overlay" aria-live="polite" data-symbol={luckyResult.winners?.[0]?.symbol_code || 'orange-hexagon'}>
                                 <span>🏁 LUCKY DRAW WINNER</span>
-                                {(luckyResult.winners || []).map(w => <strong key={w.winner_order}>{w.display_label}</strong>)}
+                                {(luckyResult.winners || []).map(w => {
+                                  const symbol = VOTIFY_SYMBOLS.find(item => item.code === w.symbol_code) || VOTIFY_SYMBOLS[4]
+                                  return <strong key={w.winner_order}><i aria-hidden="true">{symbol.shape}</i> {w.display_label}</strong>
+                                })}
                               </div>
                             )}
                           </div>
