@@ -182,6 +182,10 @@ export default function App() {
   }
 
   useEffect(() => {
+    setLuckyResult(null)
+  }, [selected])
+
+  useEffect(() => {
     if (tab === 'admin' && isAdmin && selected) refreshLuckyDrawOverview()
   }, [tab, isAdmin, selected, refreshLuckyDrawOverview])
 
