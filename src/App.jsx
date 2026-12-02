@@ -96,6 +96,7 @@ export default function App() {
   const [luckyResult, setLuckyResult] = useState(null)
   const [luckyDrawing, setLuckyDrawing] = useState(false)
   const [luckyCountdown, setLuckyCountdown] = useState(null)
+  const [luckyWheelNames, setLuckyWheelNames] = useState([])
   const [adminSection, setAdminSection] = useState('management')
   const [voterFullName, setVoterFullName] = useState('')
   const [voterProfileSaved, setVoterProfileSaved] = useState(false)
@@ -195,6 +196,9 @@ export default function App() {
     setLuckyDrawing(true)
     setLuckyCountdown(null)
     setLuckyResult(null)
+    setLuckyWheelNames([])
+    const { data: wheelData } = await supabase.rpc('get_lucky_draw_wheel_names', { p_competition_id: selected })
+    setLuckyWheelNames(Array.isArray(wheelData) ? wheelData : [])
     const { data, error } = await supabase.rpc('run_lucky_draw', {
       p_competition_id: selected,
       p_prize_label: luckyPrize.trim(),
@@ -2768,6 +2772,11 @@ export default function App() {
                               <div className="lucky-wheel-wrap" aria-hidden="true">
                                 <span className="lucky-wheel-pointer"></span>
                                 <div className="lucky-wheel">
+                                  <div className="lucky-wheel-labels">
+                                    {(luckyWheelNames.length ? luckyWheelNames : ['PESERTA','PESERTA','PESERTA','PESERTA','PESERTA','PESERTA','PESERTA','PESERTA']).map((name, index) => (
+                                      <span key={index} style={{ '--wheel-index': index }}>{name}</span>
+                                    ))}
+                                  </div>
                                   <div className="lucky-wheel-hub">V</div>
                                 </div>
                               </div>
