@@ -1004,3 +1004,6 @@ footer span{color:#5b21f5}
   .lucky-history-item>div:first-child{align-items:flex-start;flex-direction:column;gap:4px}
   .lucky-history-item small{text-align:left}
 }
+
+.lucky-draw-stats>div:last-child{grid-column:1/-1}
+.lucky-draw-warning{margin-top:10px;padding:12px 14px;border:1px solid #f1d28b;border-radius:12px;background:#fff8e8;color:#815900;font-size:12px;line-height:1.6}
