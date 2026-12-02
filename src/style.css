@@ -1097,3 +1097,21 @@ footer span{color:#5b21f5}
 .lucky-wheel-labels span{position:absolute;left:50%;top:50%;width:84px;margin-left:-42px;margin-top:-7px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:900 8px/14px 'Space Grotesk',sans-serif;letter-spacing:.25px;color:#fff;text-shadow:0 1px 3px #17113e,0 0 7px #17113e;transform:rotate(calc(var(--wheel-index)*30deg)) translateY(-83px) rotate(90deg);transform-origin:center center}
 .lucky-wheel-hub{z-index:3}
 @media(max-width:520px){.lucky-wheel-labels span{width:72px;margin-left:-36px;font-size:7px;transform:rotate(calc(var(--wheel-index)*30deg)) translateY(-72px) rotate(90deg)}}
+
+
+/* STREET TALENT SHOWDOWN race video + delayed winner reveal */
+.public-race-reveal{margin-top:20px}
+.public-race-video-frame{position:relative;overflow:hidden;width:100%;aspect-ratio:16/9;border:1px solid #e7bd55;border-radius:16px;background:#05070d;box-shadow:0 0 28px #e7b83b35}
+.public-race-video{display:block;width:100%;height:100%;object-fit:contain;background:#05070d}
+.public-race-winner-overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(5px,2vw,14px);padding:16px;text-align:center;pointer-events:none;background:radial-gradient(ellipse at center,#0008 0%,#0003 48%,transparent 76%);animation:race-winner-flash .9s ease-out both}
+.public-race-winner-overlay span{color:#fff0b4;font:900 clamp(9px,2vw,14px) Orbitron,sans-serif;letter-spacing:clamp(1px,.5vw,4px);text-shadow:0 2px 8px #000,0 0 18px #ffc94b}
+.public-race-winner-overlay strong{max-width:96%;color:#ffe18a;font:1000 italic clamp(22px,5.2vw,54px)/1.05 'Arial Black',Impact,sans-serif;letter-spacing:.02em;text-transform:uppercase;-webkit-text-stroke:1px #4b2600;text-shadow:0 2px 0 #9a5b12,0 4px 0 #4a260b,0 7px 18px #000,0 0 24px #ffc84b;overflow-wrap:anywhere;animation:race-name-arrive 1.05s cubic-bezier(.16,1.5,.3,1) both}
+.public-race-caption{display:grid;gap:5px;padding:13px 4px 4px;text-align:center}
+.public-race-caption strong{color:#ffe29a;font:900 14px Orbitron,sans-serif}
+.public-race-caption span{color:#e4e9f4;font-size:12px}
+.public-race-caption small,.public-race-video-error span{color:#aebbd5;font-size:10px;line-height:1.6}
+.public-race-video-error{height:100%;display:grid;align-content:center;justify-items:center;gap:10px;padding:20px;text-align:center}
+.public-race-video-error strong{color:#ffe29a;font:900 12px Orbitron,sans-serif}
+@keyframes race-name-arrive{0%{opacity:0;transform:translateY(35px) scale(.25) rotate(-7deg);filter:blur(12px)}58%{opacity:1;transform:translateY(-7px) scale(1.12) rotate(1deg);filter:blur(0)}78%{transform:translateY(2px) scale(.97)}100%{transform:translateY(0) scale(1);filter:drop-shadow(0 0 18px #ffd45a)}}
+@keyframes race-winner-flash{0%{opacity:0;background:#fff}18%{opacity:1;background:radial-gradient(ellipse at center,#fff9 0%,#ffd34b55 30%,transparent 75%)}100%{opacity:1;background:radial-gradient(ellipse at center,#0008 0%,#0003 48%,transparent 76%)}}
+@media(prefers-reduced-motion:reduce){.public-race-winner-overlay,.public-race-winner-overlay strong{animation:none!important}}
