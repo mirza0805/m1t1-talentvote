@@ -2660,7 +2660,7 @@ export default function App() {
                     <video
                       key={liveDraw.id}
                       className="public-race-video"
-                      src={luckyVideoSource}
+                      src="https://drive.google.com/uc?export=download&id=14yx9Q7nb9rTkRnIVluXrZwVhLuMYeY21"
                       controls
                       playsInline
                       preload="metadata"
@@ -2860,7 +2860,7 @@ export default function App() {
                             {!luckyVideoError ? (
                               <video
                                 className="public-race-video"
-                                src="https://drive.google.com/uc?export=download&id=14yx9Q7nb9rTkRnIVluXrZwVhLuMYeY21"
+                                src={luckyVideoSource}
                                 autoPlay
                                 controls
                                 playsInline
