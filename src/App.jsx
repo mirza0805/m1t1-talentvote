@@ -52,9 +52,32 @@ function getDeviceKey() {
   return key
 }
 
+const VOTIFY_SYMBOLS = [
+  { code: 'red-triangle', name: 'Red Triangle', shape: '▲', color: '#ef4444', light: '#fca5a5', videoUrl: '' },
+  { code: 'cyan-cube', name: 'Cyan Cube', shape: '◆', color: '#06b6d4', light: '#a5f3fc', videoUrl: '' },
+  { code: 'lime-sphere', name: 'Lime Sphere', shape: '●', color: '#84cc16', light: '#d9f99d', videoUrl: '' },
+  { code: 'purple-star', name: 'Purple Star', shape: '★', color: '#a855f7', light: '#e9d5ff', videoUrl: '' },
+  { code: 'orange-hexagon', name: 'Orange Hexagon', shape: '⬢', color: '#f97316', light: '#fed7aa', videoUrl: '' }
+]
+const SYMBOL_CODES = new Set(VOTIFY_SYMBOLS.map(item => item.code))
+function getStoredVotifySymbol(userId) {
+  if (!userId) return null
+  const key = `votify_symbol_${userId}`
+  try {
+    const stored = localStorage.getItem(key)
+    if (stored && SYMBOL_CODES.has(stored)) return VOTIFY_SYMBOLS.find(item => item.code === stored)
+    const chosen = VOTIFY_SYMBOLS[Math.floor(Math.random() * VOTIFY_SYMBOLS.length)]
+    localStorage.setItem(key, chosen.code)
+    return chosen
+  } catch {
+    return VOTIFY_SYMBOLS[Math.floor(Math.random() * VOTIFY_SYMBOLS.length)]
+  }
+}
+
 export default function App() {
   const [tab, setTab] = useState('home')
   const [user, setUser] = useState(null)
+  const [votifySymbol, setVotifySymbol] = useState(null)
   const [isAdmin, setIsAdmin] = useState(false)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -112,6 +135,10 @@ export default function App() {
   const [liveConnection, setLiveConnection] = useState('')
   const [liveVideoReveal, setLiveVideoReveal] = useState(false)
   const [liveVideoError, setLiveVideoError] = useState(false)
+
+  useEffect(() => {
+    setVotifySymbol(user && !isAdmin ? getStoredVotifySymbol(user.id) : null)
+  }, [user, isAdmin])
 
   const competition = competitions.find(c => c.id === selected)
   const totalVotes = Object.values(totals).reduce((a, b) => a + b, 0)
@@ -181,7 +208,7 @@ export default function App() {
     if (!user || fullName.length < 3 || fullName.length > 120) return notify('Sila masukkan nama penuh (3 hingga 120 aksara).')
     if (!voterNameConsent) return notify('Sila sahkan persetujuan penggunaan nama untuk Lucky Draw.')
     setLoading(true)
-    const { error } = await supabase.from('voter_profiles').upsert({ user_id: user.id, full_name: fullName, updated_at: new Date().toISOString() }, { onConflict: 'user_id' })
+    const { error } = await supabase.from('voter_profiles').upsert({ user_id: user.id, full_name: fullName, symbol_code: votifySymbol?.code || getStoredVotifySymbol(user.id)?.code, updated_at: new Date().toISOString() }, { onConflict: 'user_id' })
     setLoading(false)
     if (error) return notify('Nama tidak dapat disimpan: ' + error.message)
     setVoterFullName(fullName)
@@ -231,11 +258,23 @@ export default function App() {
     async function loadVoterProfile() {
       if (!user || isAdmin) { setVoterProfileSaved(false); setVoterProfileLoading(false); return }
       setVoterProfileLoading(true)
-      const { data, error } = await supabase.from('voter_profiles').select('full_name').eq('user_id', user.id).maybeSingle()
+      const { data, error } = await supabase.from('voter_profiles').select('full_name,symbol_code').eq('user_id', user.id).maybeSingle()
       if (!active) return
       if (error) notify('Could not load your voter profile: ' + error.message)
       setVoterFullName(data?.full_name || '')
       setVoterProfileSaved(!!data?.full_name)
+      if (data?.symbol_code && SYMBOL_CODES.has(data.symbol_code)) {
+        const savedSymbol = VOTIFY_SYMBOLS.find(item => item.code === data.symbol_code)
+        setVotifySymbol(savedSymbol)
+        try { localStorage.setItem(`votify_symbol_${user.id}`, savedSymbol.code) } catch {}
+      } else if (user && !isAdmin) {
+        const assignedSymbol = getStoredVotifySymbol(user.id)
+        setVotifySymbol(assignedSymbol)
+        if (data?.full_name && assignedSymbol) {
+          const { error: symbolSaveError } = await supabase.from('voter_profiles').update({ symbol_code: assignedSymbol.code }).eq('user_id', user.id)
+          if (symbolSaveError) console.warn('Votify symbol profile sync pending migration:', symbolSaveError.message)
+        }
+      }
       setVoterProfileLoading(false)
     }
     loadVoterProfile()
