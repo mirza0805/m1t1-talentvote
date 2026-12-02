@@ -101,9 +101,15 @@ export default function App() {
   const [voterProfileSaved, setVoterProfileSaved] = useState(false)
   const [voterProfileLoading, setVoterProfileLoading] = useState(false)
   const [voterNameConsent, setVoterNameConsent] = useState(false)
+  const [liveCompetitionId, setLiveCompetitionId] = useState('')
+  const [liveDraw, setLiveDraw] = useState(null)
+  const [liveCountdown, setLiveCountdown] = useState(null)
+  const [liveLoading, setLiveLoading] = useState(false)
+  const [liveConnection, setLiveConnection] = useState('')
 
   const competition = competitions.find(c => c.id === selected)
   const totalVotes = Object.values(totals).reduce((a, b) => a + b, 0)
+  const liveCompetition = competitions.find(c => c.id === liveCompetitionId)
 
   const notify = (text) => {
     setMessage(text)
@@ -233,6 +239,69 @@ export default function App() {
   useEffect(() => {
     if (tab === 'admin' && isAdmin && selected) refreshLuckyDrawOverview()
   }, [tab, isAdmin, selected, refreshLuckyDrawOverview])
+
+  useEffect(() => {
+    if (!liveCompetitionId && competitions.length) setLiveCompetitionId(competitions[0].id)
+  }, [competitions, liveCompetitionId])
+
+  useEffect(() => {
+    if (tab !== 'live-draw' || !liveCompetitionId) return
+    let active = true
+    let knownDrawId = null
+    let firstLoad = true
+    let busy = false
+    setLiveLoading(true)
+    setLiveConnection('Menyambung ke siaran cabutan...')
+    setLiveDraw(null)
+    setLiveCountdown(null)
+
+    const poll = async () => {
+      if (busy || !active || document.visibilityState !== 'visible') return
+      busy = true
+      const { data, error } = await supabase.rpc('get_public_lucky_draw', {
+        p_competition_id: liveCompetitionId
+      })
+      if (!active) { busy = false; return }
+      if (error) {
+        setLiveConnection('Sambungan terganggu. Sedang cuba semula...')
+        busy = false
+        return
+      }
+      setLiveLoading(false)
+      setLiveConnection('LIVE • Sambungan aktif')
+      if (data?.id && data.id !== knownDrawId) {
+        const isFirst = firstLoad
+        knownDrawId = data.id
+        firstLoad = false
+        if (isFirst) {
+          setLiveDraw(data)
+        } else {
+          for (const number of [3, 2, 1]) {
+            if (!active) break
+            setLiveCountdown(number)
+            await new Promise(resolve => window.setTimeout(resolve, 900))
+          }
+          if (active) {
+            setLiveCountdown(0)
+            await new Promise(resolve => window.setTimeout(resolve, 650))
+            if (active) setLiveDraw(data)
+            setLiveCountdown(null)
+          }
+        }
+      } else if (!data && firstLoad) {
+        firstLoad = false
+        setLiveDraw(null)
+      }
+      busy = false
+    }
+
+    poll()
+    const timer = window.setInterval(poll, 2000)
+    return () => {
+      active = false
+      window.clearInterval(timer)
+    }
+  }, [tab, liveCompetitionId])
 
   useEffect(() => {
     let mounted = true
@@ -2263,6 +2332,7 @@ export default function App() {
           <button className={tab === 'home' ? 'active' : ''} onClick={() => setTab('home')}><span>⌂</span> Home</button>
           <button className={tab === 'vote' ? 'active' : ''} onClick={() => setTab('vote')}><Trophy size={18} /> Competition</button>
           <button className={tab === 'results' ? 'active' : ''} onClick={() => isAdmin ? setTab('results') : notify('Official results are available to the organizer.')}><BarChart3 size={18} /> Results</button>
+          <button className={tab === 'live-draw' ? 'active' : ''} onClick={() => setTab('live-draw')}><span>🔴</span> Live Draw</button>
           <button className={tab === 'about' ? 'active' : ''} onClick={() => setTab('about')}><span>ⓘ</span> About</button>
         </nav>
 
@@ -2484,6 +2554,43 @@ export default function App() {
                   </div>
                 )}
                 <small className="upload-hint">Available to the organizer after voting closes. Use an updated Chrome browser to generate and save the video.</small>
+              </div>
+            )}
+          </section>
+        )}
+
+        {tab === 'live-draw' && (
+          <section className="panel public-live-draw">
+            <div className="public-live-head">
+              <span className="public-live-pill"><i></i> LIVE BROADCAST</span>
+              <h2>🎁 LIVE LUCKY DRAW</h2>
+              <p>Tonton pengumuman cabutan bertuah Votify secara langsung.</p>
+            </div>
+            <label htmlFor="live-competition-select">PILIH PERTANDINGAN</label>
+            <select id="live-competition-select" value={liveCompetitionId} onChange={e => setLiveCompetitionId(e.target.value)}>
+              <option value="">Pilih pertandingan</option>
+              {competitions.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+            </select>
+            <div className="public-live-status">{liveConnection || 'Pilih pertandingan untuk menyertai siaran.'}</div>
+            {liveLoading ? <div className="public-live-empty">Sedang menyambung ke siaran...</div> : !liveDraw && liveCountdown === null ? (
+              <div className="public-live-empty"><div>🎟️</div><h3>MENUNGGU CABUTAN</h3><p>Apabila organizer memulakan Lucky Draw, countdown dan keputusan akan muncul di sini secara automatik. Biarkan halaman ini terbuka.</p></div>
+            ) : null}
+            {liveCountdown !== null && (
+              <div className="lucky-countdown-stage public-countdown" role="status" aria-live="assertive">
+                <div className="lucky-stage-beam"></div><span className="lucky-stage-kicker">VOTIFY • LIVE BROADCAST</span>
+                <div className="lucky-count-number" key={liveCountdown}>{liveCountdown === 0 ? 'REVEAL' : liveCountdown}</div>
+                <h4>{liveCountdown === 0 ? 'PEMENANG DISAHKAN!' : 'SEDANG MEMILIH PEMENANG'}</h4>
+                <p>{liveCompetition?.name || 'Votify'} • Cabutan bertuah</p>
+                <div className="lucky-stage-pulse"><i></i><i></i><i></i></div>
+              </div>
+            )}
+            {liveDraw && liveCountdown === null && (
+              <div className="lucky-winner-reveal public-live-winners">
+                <span className="lucky-winner-kicker">CABUTAN SELESAI</span>
+                <h3>{liveDraw.prize_label}</h3>
+                <p>{liveDraw.competition_name}</p>
+                {(liveDraw.winners || []).map(w => <div className="lucky-winner-row" key={w.winner_order}><span>#{w.winner_order}</span><strong>{w.display_label}</strong><small>PEMENANG</small></div>)}
+                <p className="public-live-privacy">Identiti penuh pemenang hanya boleh dilihat oleh organizer.</p>
               </div>
             )}
           </section>
