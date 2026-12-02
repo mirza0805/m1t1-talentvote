@@ -961,3 +961,46 @@ footer span{color:#5b21f5}
 .continue-vote-button{display:flex;justify-content:center;align-items:center;gap:10px;width:100%;max-width:360px;margin:0 auto;padding:15px 20px;border-radius:15px;font-weight:800}
 .continue-vote-button:disabled{opacity:.45;cursor:not-allowed}
 @media(max-width:600px){.choose-competition-list{grid-template-columns:1fr}.choose-competition-card{padding:14px}.choose-competition-panel{margin:18px auto}}
+
+/* VOTIFY LUCKY DRAW */
+.lucky-draw-panel{
+  margin-top:30px;padding:clamp(18px,3vw,28px);border:1px solid #e5dcff;
+  border-radius:22px;background:linear-gradient(145deg,#fff,#faf8ff);
+  box-shadow:0 12px 30px #5b21f510;color:#21104f;
+}
+.lucky-draw-heading{display:flex;align-items:center;gap:13px}
+.lucky-draw-icon{width:52px;height:52px;display:grid;place-items:center;border-radius:16px;background:linear-gradient(145deg,#fff0c8,#ffe0f2);font-size:27px}
+.lucky-draw-heading h3{margin:0!important;color:#21104f!important;font-size:20px!important}
+.lucky-draw-heading p{margin-top:5px;color:#766b9b;font-size:12px}
+.lucky-draw-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:20px 0 14px}
+.lucky-draw-stats>div{display:grid;gap:5px;padding:16px;border:1px solid #e9e2ff;border-radius:15px;background:#fff}
+.lucky-draw-stats strong{font-size:28px;color:#5b21f5;font-weight:900}
+.lucky-draw-stats small{font-size:11px;color:#766b9b;font-weight:700}
+.lucky-draw-note{padding:12px 14px;border-radius:12px;background:#f4f0ff;color:#65588c!important;font-size:12px!important;line-height:1.6}
+.lucky-draw-form{display:grid;gap:9px;margin-top:18px}
+.lucky-draw-form label{margin-top:8px!important;color:#6752a8!important;font-size:10px!important;letter-spacing:1px;font-weight:900}
+.lucky-draw-form input{margin:0}
+.lucky-draw-form .primary{width:100%;margin-top:9px}
+.lucky-winner-reveal{margin-top:20px;padding:20px;border:1px solid #f1d78c;border-radius:17px;background:linear-gradient(145deg,#fff9e8,#fff 65%,#f6f0ff);box-shadow:0 9px 25px #e9b83b16}
+.lucky-winner-kicker{font-size:9px;letter-spacing:2px;font-weight:900;color:#9b6b00}
+.lucky-winner-reveal h4{margin:7px 0 13px;font-size:19px;color:#25134f}
+.lucky-winner-row{display:flex;align-items:center;gap:10px;padding:12px 0;border-top:1px solid #f0e6cb}
+.lucky-winner-row>span{width:31px;height:31px;display:grid;place-items:center;border-radius:50%;background:#ffedb7;color:#815400;font-weight:900}
+.lucky-winner-row strong{flex:1;color:#2c2057;font-size:13px}
+.lucky-winner-row small{font-size:9px;letter-spacing:1px;color:#8a7a9e;font-weight:900}
+.lucky-draw-history-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:24px 0 10px}
+.lucky-draw-history-head h4{font-size:14px;color:#21104f}
+.lucky-draw-history-head button{padding:8px 11px}
+.lucky-draw-empty{font-size:12px;color:#8a80a8}
+.lucky-history-item{display:grid;gap:9px;padding:13px 0;border-top:1px solid #eee8fa}
+.lucky-history-item>div:first-child{display:flex;justify-content:space-between;gap:12px;align-items:center}
+.lucky-history-item strong{font-size:13px;color:#2a1b5b}
+.lucky-history-item small{font-size:10px;color:#8a80a8;text-align:right}
+.lucky-history-winners{display:flex;gap:7px;flex-wrap:wrap}
+.lucky-history-winners span{padding:6px 9px;border-radius:20px;background:#f2edff;color:#5b3db1;font-size:10px;font-weight:800}
+@media(max-width:520px){
+  .lucky-draw-panel{padding:16px;margin-top:23px}
+  .lucky-draw-stats strong{font-size:24px}
+  .lucky-history-item>div:first-child{align-items:flex-start;flex-direction:column;gap:4px}
+  .lucky-history-item small{text-align:left}
+}
