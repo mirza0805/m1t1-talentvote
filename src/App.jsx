@@ -90,6 +90,11 @@ export default function App() {
   const [timelineBusy, setTimelineBusy] = useState(false)
   const [timelineProgress, setTimelineProgress] = useState(0)
   const [timelineVideoUrl, setTimelineVideoUrl] = useState('')
+  const [luckyPrize, setLuckyPrize] = useState('')
+  const [luckyWinnerCount, setLuckyWinnerCount] = useState(1)
+  const [luckyOverview, setLuckyOverview] = useState(null)
+  const [luckyResult, setLuckyResult] = useState(null)
+  const [luckyDrawing, setLuckyDrawing] = useState(false)
 
   const competition = competitions.find(c => c.id === selected)
   const totalVotes = Object.values(totals).reduce((a, b) => a + b, 0)
@@ -139,6 +144,46 @@ export default function App() {
     ;(votes || []).forEach(v => { result[v.participant_id] = Number(v.total_votes) })
     setTotals(result)
   }, [selected, isAdmin])
+
+  const refreshLuckyDrawOverview = useCallback(async () => {
+    if (!isAdmin || !selected) {
+      setLuckyOverview(null)
+      return
+    }
+    const { data, error } = await supabase.rpc('get_lucky_draw_overview', {
+      p_competition_id: selected
+    })
+    if (error) return notify('Could not load Lucky Draw: ' + error.message)
+    setLuckyOverview(data || null)
+  }, [isAdmin, selected])
+
+  async function runLuckyDraw(e) {
+    e.preventDefault()
+    if (!isAdmin || !selected || luckyDrawing) return
+    const count = Number(luckyWinnerCount)
+    if (!luckyPrize.trim() || !Number.isInteger(count) || count < 1 || count > 100) {
+      return notify('Enter a prize name and a winner count from 1 to 100.')
+    }
+    const confirmed = window.confirm(`Run a random draw for ${count} winner(s) for "${luckyPrize.trim()}" in ${competition?.name || 'this competition'}? Winners from earlier draws in this competition will be excluded.`)
+    if (!confirmed) return
+    setLuckyDrawing(true)
+    setLuckyResult(null)
+    const { data, error } = await supabase.rpc('run_lucky_draw', {
+      p_competition_id: selected,
+      p_prize_label: luckyPrize.trim(),
+      p_winner_count: count
+    })
+    setLuckyDrawing(false)
+    if (error) return notify('Lucky Draw failed: ' + error.message)
+    setLuckyResult(data)
+    setLuckyPrize('')
+    await refreshLuckyDrawOverview()
+    notify('Lucky Draw completed successfully.')
+  }
+
+  useEffect(() => {
+    if (tab === 'admin' && isAdmin && selected) refreshLuckyDrawOverview()
+  }, [tab, isAdmin, selected, refreshLuckyDrawOverview])
 
   useEffect(() => {
     let mounted = true
@@ -2507,6 +2552,40 @@ export default function App() {
                       {imagePreviewError && <p className="image-error">Image could not be loaded. Please choose another image or check the public URL.</p>}
                       <button className="primary form-button" disabled={loading}><Plus size={14} /> {loading ? 'UPLOADING...' : 'ADD PARTICIPANT'}</button>
                     </form>
+
+                    <section className="lucky-draw-panel" aria-labelledby="lucky-draw-title">
+                      <div className="lucky-draw-heading">
+                        <div className="lucky-draw-icon">🎁</div>
+                        <div><h3 id="lucky-draw-title">Votify Lucky Draw</h3><p>Cabutan hanya untuk pengundi unik pertandingan ini.</p></div>
+                      </div>
+                      <div className="lucky-draw-stats">
+                        <div><strong>{luckyOverview?.eligible_count ?? '—'}</strong><small>Pengundi layak</small></div>
+                        <div><strong>{luckyOverview?.previous_winner_count ?? 0}</strong><small>Pemenang terdahulu</small></div>
+                      </div>
+                      <p className="lucky-draw-note">Setiap pengundi hanya boleh menang sekali bagi pertandingan ini. Sistem memilih pemenang secara rawak di server dan tidak memaparkan maklumat peribadi penuh.</p>
+                      <form className="lucky-draw-form" onSubmit={runLuckyDraw}>
+                        <label htmlFor="lucky-prize">NAMA HADIAH / CABUTAN</label>
+                        <input id="lucky-prize" maxLength={100} placeholder="Contoh: Hadiah Utama" value={luckyPrize} onChange={e => setLuckyPrize(e.target.value)} required />
+                        <label htmlFor="lucky-winner-count">BILANGAN PEMENANG</label>
+                        <input id="lucky-winner-count" type="number" min="1" max="100" step="1" value={luckyWinnerCount} onChange={e => setLuckyWinnerCount(e.target.value)} required />
+                        <button className="primary form-button" type="submit" disabled={luckyDrawing || !selected || !(luckyOverview?.eligible_count > 0)}>{luckyDrawing ? 'SEDANG MEMBUAT CABUTAN...' : '🎉 START LUCKY DRAW'}</button>
+                      </form>
+                      {luckyResult && (
+                        <div className="lucky-winner-reveal" aria-live="polite">
+                          <span className="lucky-winner-kicker">CABUTAN SELESAI</span>
+                          <h4>{luckyResult.prize_label}</h4>
+                          {(luckyResult.winners || []).map(w => <div className="lucky-winner-row" key={w.winner_order}><span>#{w.winner_order}</span><strong>{w.display_label}</strong><small>PEMENANG</small></div>)}
+                        </div>
+                      )}
+                      <div className="lucky-draw-history-head"><h4>Sejarah Cabutan</h4><button type="button" className="secondary" onClick={refreshLuckyDrawOverview}>REFRESH</button></div>
+                      {!luckyOverview?.draws?.length && <p className="lucky-draw-empty">Belum ada cabutan untuk pertandingan ini.</p>}
+                      {(luckyOverview?.draws || []).map(draw => (
+                        <div className="lucky-history-item" key={draw.id}>
+                          <div><strong>{draw.prize_label}</strong><small>{new Date(draw.created_at).toLocaleString('ms-MY')} • {draw.winner_count} pemenang</small></div>
+                          <div className="lucky-history-winners">{(draw.winners || []).map(w => <span key={w.winner_order}>#{w.winner_order} {w.display_label}</span>)}</div>
+                        </div>
+                      ))}
+                    </section>
                   </>
                 )}
               </>
