@@ -96,6 +96,9 @@ export default function App() {
   const [luckyResult, setLuckyResult] = useState(null)
   const [luckyDrawing, setLuckyDrawing] = useState(false)
   const [luckyCountdown, setLuckyCountdown] = useState(null)
+  const [luckyPendingResult, setLuckyPendingResult] = useState(null)
+  const [luckyVideoReveal, setLuckyVideoReveal] = useState(false)
+  const [luckyVideoError, setLuckyVideoError] = useState(false)
   const [luckyWheelNames, setLuckyWheelNames] = useState([])
   const [adminSection, setAdminSection] = useState('management')
   const [voterFullName, setVoterFullName] = useState('')
@@ -196,38 +199,31 @@ export default function App() {
     const confirmed = window.confirm(`Run a random draw for ${count} winner(s) for "${luckyPrize.trim()}" in ${competition?.name || 'this competition'}? Winners from earlier draws in this competition will be excluded.`)
     if (!confirmed) return
     setLuckyDrawing(true)
-    setLuckyCountdown(null)
+    setLuckyCountdown('RACE')
     setLuckyResult(null)
-    setLuckyWheelNames([])
-    const { data: wheelData } = await supabase.rpc('get_lucky_draw_wheel_names', { p_competition_id: selected })
-    setLuckyWheelNames(Array.isArray(wheelData) ? wheelData : [])
+    setLuckyPendingResult(null)
+    setLuckyVideoReveal(false)
+    setLuckyVideoError(false)
     const { data, error } = await supabase.rpc('run_lucky_draw', {
       p_competition_id: selected,
       p_prize_label: luckyPrize.trim(),
       p_winner_count: count
     })
-    if (error) { setLuckyDrawing(false); return notify('Lucky Draw failed: ' + error.message) }
-    // Suspense phase: the server has already selected the winners securely.
-    // The wheel is a visual reveal animation, not the source of randomness.
-    setLuckyCountdown('SPIN')
-    await new Promise(resolve => window.setTimeout(resolve, 12000))
-    for (const number of [3, 2, 1]) {
-      setLuckyCountdown(number)
-      await new Promise(resolve => window.setTimeout(resolve, 1100))
+    if (error) {
+      setLuckyDrawing(false)
+      setLuckyCountdown(null)
+      return notify('Lucky Draw failed: ' + error.message)
     }
-    setLuckyCountdown(0)
-    await new Promise(resolve => window.setTimeout(resolve, 1000))
-    setLuckyResult(data)
-    setLuckyCountdown(null)
-    setLuckyDrawing(false)
-    setLuckyPrize('')
-    await refreshLuckyDrawOverview()
-    notify('Lucky Draw completed successfully.')
+    // Server-selected winners stay hidden until the race video reaches 9 seconds.
+    setLuckyPendingResult(data)
   }
 
   useEffect(() => {
     setLuckyResult(null)
     setLuckyCountdown(null)
+    setLuckyPendingResult(null)
+    setLuckyVideoReveal(false)
+    setLuckyVideoError(false)
   }, [selected])
 
   useEffect(() => {
@@ -2795,35 +2791,45 @@ export default function App() {
                         <button className="primary form-button" type="submit" disabled={luckyDrawing || !selected || !(luckyOverview?.eligible_count > 0)}>{luckyDrawing ? 'SEDANG MEMBUAT CABUTAN...' : '🎉 START LUCKY DRAW'}</button>
                       </form>
                       {luckyDrawing && (
-                        <div className={`lucky-countdown-stage lucky-wheel-stage ${luckyCountdown === 'SPIN' ? 'is-spinning' : ''}`} role="status" aria-live="assertive">
-                          <div className="lucky-stage-beam"></div>
+                        <div className="lucky-countdown-stage public-race-reveal" role="status" aria-live="assertive">
                           <span className="lucky-stage-kicker">VOTIFY • GRAND LUCKY DRAW</span>
-                          {luckyCountdown === 'SPIN' ? (
-                            <>
-                              <div className="lucky-wheel-wrap" aria-hidden="true">
-                                <span className="lucky-wheel-pointer"></span>
-                                <div className="lucky-wheel">
-                                  <div className="lucky-wheel-labels">
-                                    {(luckyWheelNames.length ? luckyWheelNames : ['PESERTA','PESERTA','PESERTA','PESERTA','PESERTA','PESERTA','PESERTA','PESERTA']).map((name, index) => (
-                                      <span key={index} style={{ '--wheel-index': index }}>{name}</span>
-                                    ))}
-                                  </div>
-                                  <div className="lucky-wheel-hub">V</div>
-                                </div>
+                          <div className="public-race-video-frame">
+                            {!luckyVideoError ? (
+                              <video
+                                className="public-race-video"
+                                src="https://drive.google.com/uc?export=download&id=14yx9Q7nb9rTkRnIVluXrZwVhLuMYeY21"
+                                autoPlay
+                                controls
+                                playsInline
+                                preload="auto"
+                                onTimeUpdate={e => {
+                                  if (e.currentTarget.currentTime >= 9 && luckyPendingResult && !luckyVideoReveal) {
+                                    setLuckyVideoReveal(true)
+                                    setLuckyResult(luckyPendingResult)
+                                    setLuckyPendingResult(null)
+                                    setLuckyCountdown(null)
+                                    setLuckyDrawing(false)
+                                    setLuckyPrize('')
+                                    refreshLuckyDrawOverview()
+                                    notify('Lucky Draw completed successfully.')
+                                  }
+                                }}
+                                onError={() => setLuckyVideoError(true)}
+                              />
+                            ) : (
+                              <div className="public-race-video-error">
+                                <strong>VIDEO TIDAK DAPAT DIMUATKAN</strong>
+                                <span>Pastikan video Google Drive ditetapkan kepada “Anyone with the link”. Pemenang belum dipaparkan.</span>
                               </div>
-                              <h4>RODA SEDANG BERPUTAR!</h4>
-                              <p>{competition?.name} • {luckyPrize || 'Lucky Draw'}</p>
-                              <div className="lucky-race-lights"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-                              <span className="lucky-wheel-caption">SIAPAKAH YANG AKAN MENANG?</span>
-                            </>
-                          ) : (
-                            <>
-                              <div className="lucky-count-number" key={luckyCountdown}>{luckyCountdown === 0 ? 'REVEAL' : luckyCountdown}</div>
-                              <h4>{luckyCountdown === 0 ? 'PEMENANG DISAHKAN!' : 'KEPUTUSAN HAMPIR TIBA'}</h4>
-                              <p>{competition?.name} • {luckyPrize || 'Lucky Draw'}</p>
-                              <div className="lucky-stage-pulse"><i></i><i></i><i></i></div>
-                            </>
-                          )}
+                            )}
+                            {luckyVideoReveal && luckyResult && (
+                              <div className="public-race-winner-overlay" aria-live="polite">
+                                <span>🏁 LUCKY DRAW WINNER</span>
+                                {(luckyResult.winners || []).map(w => <strong key={w.winner_order}>{w.display_label}</strong>)}
+                              </div>
+                            )}
+                          </div>
+                          <p className="public-race-caption"><strong>GARISAN PENAMAT • 9 SAAT</strong><span>Nama pemenang akan muncul selepas video mencapai saat ke-9.</span></p>
                         </div>
                       )}
                       {luckyResult && (
