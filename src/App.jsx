@@ -60,13 +60,13 @@ const VOTIFY_SYMBOLS = [
   { code: 'orange-hexagon', name: 'Orange Hexagon', shape: '⬢', color: '#f97316', light: '#fed7aa', videoUrl: '' }
 ]
 const VOTIFY_SYMBOL_VIDEO_URLS = {
-  'red-triangle': '',
-  'cyan-cube': '',
-  'lime-sphere': '',
-  'purple-star': '',
-  'orange-hexagon': ''
+  'red-triangle': 'https://vhqpynrmqmmuykeyrcch.supabase.co/storage/v1/object/public/lucky-draw-videos/nov/47309.mp4',
+  'cyan-cube': 'https://vhqpynrmqmmuykeyrcch.supabase.co/storage/v1/object/public/lucky-draw-videos/nov/47310.mp4',
+  'lime-sphere': 'https://vhqpynrmqmmuykeyrcch.supabase.co/storage/v1/object/public/lucky-draw-videos/nov/47311.mp4',
+  'purple-star': 'https://vhqpynrmqmmuykeyrcch.supabase.co/storage/v1/object/public/lucky-draw-videos/nov/47312.mp4',
+  'orange-hexagon': 'https://vhqpynrmqmmuykeyrcch.supabase.co/storage/v1/object/public/lucky-draw-videos/nov/47313.mp4'
 }
-const DEFAULT_LUCKY_VIDEO_URL = 'https://drive.google.com/uc?export=download&id=14yx9Q7nb9rTkRnIVluXrZwVhLuMYeY21'
+const DEFAULT_LUCKY_VIDEO_URL = VOTIFY_SYMBOL_VIDEO_URLS['orange-hexagon']
 const SYMBOL_CODES = new Set(VOTIFY_SYMBOLS.map(item => item.code))
 function getStoredVotifySymbol(userId) {
   if (!userId) return null
@@ -2882,7 +2882,7 @@ export default function App() {
                             ) : (
                               <div className="public-race-video-error">
                                 <strong>VIDEO TIDAK DAPAT DIMUATKAN</strong>
-                                <span>Pastikan video Google Drive ditetapkan kepada “Anyone with the link”. Pemenang belum dipaparkan.</span>
+                                <span>Semak sambungan internet atau cuba semula. Pemenang belum dipaparkan.</span>
                               </div>
                             )}
                             {luckyVideoReveal && luckyResult && (
