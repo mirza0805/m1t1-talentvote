@@ -2639,7 +2639,7 @@ export default function App() {
                         <div><strong>{luckyOverview?.anonymous_voter_count ?? '—'}</strong><small>Rekod lama tanpa akaun</small></div>
                         <div><strong>{luckyOverview?.missing_name_count ?? '—'}</strong><small>Akaun tanpa nama penuh</small></div>
                       </div>
-                      <p className="lucky-draw-note">Setiap pengundi hanya boleh menang sekali bagi pertandingan ini. Sistem memilih pemenang secara rawak di server dan tidak memaparkan maklumat peribadi penuh.</p>
+                      <p className="lucky-draw-note">Setiap pengundi hanya boleh menang sekali bagi pertandingan ini. Cabutan dibuat secara rawak di server. Nama penuh pemenang hanya dipaparkan kepada organizer, bukan kepada umum.</p>
                       {((luckyOverview?.anonymous_voter_count || 0) > 0 || (luckyOverview?.missing_name_count || 0) > 0) && <p className="lucky-draw-warning">Perhatian: terdapat undian lama yang belum mempunyai nama penuh. Pengundi ini masih boleh terpilih, tetapi sistem hanya boleh memaparkan kod pengundi atau e-mel bertopeng. Pengundi berakaun boleh log masuk dan melengkapkan nama sebelum cabutan.</p>}
                       <form className="lucky-draw-form" onSubmit={runLuckyDraw}>
                         <label htmlFor="lucky-prize">NAMA HADIAH / CABUTAN</label>
