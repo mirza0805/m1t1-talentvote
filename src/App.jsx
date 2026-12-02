@@ -53,18 +53,21 @@ function getDeviceKey() {
 }
 
 const VOTIFY_SYMBOLS = [
-  { code: 'red-triangle', name: 'Red Triangle', shape: '▲', color: '#ef4444', light: '#fca5a5', sourceFile: '47309.mp4', videoFile: 'red-triangle.mp4' },
-  { code: 'cyan-cube', name: 'Cyan Cube', shape: '◆', color: '#06b6d4', light: '#a5f3fc', sourceFile: '47310.mp4', videoFile: 'cyan-cube.mp4' },
-  { code: 'lime-sphere', name: 'Green Sphere', shape: '●', color: '#84cc16', light: '#d9f99d', sourceFile: '47311.mp4', videoFile: 'lime-sphere.mp4' },
-  { code: 'purple-star', name: 'Purple Star', shape: '★', color: '#a855f7', light: '#e9d5ff', sourceFile: '47312.mp4', videoFile: 'purple-star.mp4' },
-  { code: 'orange-hexagon', name: 'Orange Hexagon', shape: '⬢', color: '#f97316', light: '#fed7aa', sourceFile: '47313.mp4', videoFile: 'orange-hexagon.mp4' }
+  { code: 'red-triangle', name: 'Red Triangle', shape: '▲', color: '#ef4444', light: '#fca5a5', videoUrl: '' },
+  { code: 'cyan-cube', name: 'Cyan Cube', shape: '◆', color: '#06b6d4', light: '#a5f3fc', videoUrl: '' },
+  { code: 'lime-sphere', name: 'Lime Sphere', shape: '●', color: '#84cc16', light: '#d9f99d', videoUrl: '' },
+  { code: 'purple-star', name: 'Purple Star', shape: '★', color: '#a855f7', light: '#e9d5ff', videoUrl: '' },
+  { code: 'orange-hexagon', name: 'Orange Hexagon', shape: '⬢', color: '#f97316', light: '#fed7aa', videoUrl: '' }
 ]
-const VOTIFY_SYMBOL_VIDEO_FILES = Object.fromEntries(VOTIFY_SYMBOLS.map(item => [item.code, item.videoFile]))
-const SYMBOL_CODES = new Set(VOTIFY_SYMBOLS.map(item => item.code))
-function getVotifySymbolVideoUrl(symbolCode) {
-  const fileName = VOTIFY_SYMBOL_VIDEO_FILES[symbolCode] || VOTIFY_SYMBOL_VIDEO_FILES['orange-hexagon']
-  return supabase.storage.from('lucky-draw-videos').getPublicUrl(fileName).data.publicUrl
+const VOTIFY_SYMBOL_VIDEO_URLS = {
+  'red-triangle': '',
+  'cyan-cube': '',
+  'lime-sphere': '',
+  'purple-star': '',
+  'orange-hexagon': ''
 }
+const DEFAULT_LUCKY_VIDEO_URL = 'https://drive.google.com/uc?export=download&id=14yx9Q7nb9rTkRnIVluXrZwVhLuMYeY21'
+const SYMBOL_CODES = new Set(VOTIFY_SYMBOLS.map(item => item.code))
 function getStoredVotifySymbol(userId) {
   if (!userId) return null
   const key = `votify_symbol_${userId}`
@@ -126,10 +129,8 @@ export default function App() {
   const [luckyCountdown, setLuckyCountdown] = useState(null)
   const [luckyPendingResult, setLuckyPendingResult] = useState(null)
   const [luckyVideoReveal, setLuckyVideoReveal] = useState(false)
-  const [luckyVideoSource, setLuckyVideoSource] = useState('')
+  const [luckyVideoSource, setLuckyVideoSource] = useState(DEFAULT_LUCKY_VIDEO_URL)
   const [luckyVideoError, setLuckyVideoError] = useState(false)
-  const [luckyVideoStatus, setLuckyVideoStatus] = useState({})
-  const [luckyVideoUploading, setLuckyVideoUploading] = useState('')
   const [luckyWheelNames, setLuckyWheelNames] = useState([])
   const [adminSection, setAdminSection] = useState('management')
   const [voterFullName, setVoterFullName] = useState('')
@@ -210,38 +211,6 @@ export default function App() {
     setLuckyOverview(data || null)
   }, [isAdmin, selected])
 
-  async function refreshLuckyVideoStatus() {
-    if (!isAdmin) return
-    const { data, error } = await supabase.storage.from('lucky-draw-videos').list('', { limit: 100 })
-    if (error) return notify('Could not check winner videos: ' + error.message)
-    const uploaded = new Set((data || []).map(file => file.name))
-    setLuckyVideoStatus(Object.fromEntries(
-      Object.entries(VOTIFY_SYMBOL_VIDEO_FILES).map(([code, fileName]) => [code, uploaded.has(fileName)])
-    ))
-  }
-
-  async function uploadLuckySymbolVideo(symbolCode, file) {
-    if (!file) return
-    const symbol = VOTIFY_SYMBOLS.find(item => item.code === symbolCode)
-    if (!symbol) return
-    if (!file.name.toLowerCase().endsWith('.mp4') || (file.type && file.type !== 'video/mp4')) {
-      return notify('Sila pilih fail video MP4.')
-    }
-    if (file.size > 20 * 1024 * 1024) {
-      return notify('Saiz maksimum setiap video ialah 20 MB.')
-    }
-    setLuckyVideoUploading(symbolCode)
-    const { error } = await supabase.storage.from('lucky-draw-videos').upload(
-      symbol.videoFile,
-      file,
-      { cacheControl: '3600', contentType: 'video/mp4', upsert: true }
-    )
-    setLuckyVideoUploading('')
-    if (error) return notify('Video ' + symbol.name + ' gagal dimuat naik: ' + error.message)
-    setLuckyVideoStatus(previous => ({ ...previous, [symbolCode]: true }))
-    notify('Video ' + symbol.name + ' berjaya disimpan.')
-  }
-
   async function saveVoterProfile(e) {
     e.preventDefault()
     const fullName = voterFullName.trim().replace(/\s+/g, ' ')
@@ -262,10 +231,6 @@ export default function App() {
     const count = Number(luckyWinnerCount)
     if (!luckyPrize.trim() || !Number.isInteger(count) || count < 1 || count > 100) {
       return notify('Enter a prize name and a winner count from 1 to 100.')
-    }
-    const missingVideoSymbols = VOTIFY_SYMBOLS.filter(symbol => !luckyVideoStatus[symbol.code])
-    if (missingVideoSymbols.length) {
-      return notify('Muat naik kelima-lima video simbol sebelum memulakan cabutan.')
     }
     const confirmed = window.confirm(`Run a random draw for ${count} winner(s) for "${luckyPrize.trim()}" in ${competition?.name || 'this competition'}? Winners from earlier draws in this competition will be excluded.`)
     if (!confirmed) return
@@ -292,7 +257,8 @@ export default function App() {
     const drawForReveal = !publicDrawError && publicDraw ? publicDraw : data
     const firstWinner = drawForReveal?.winners?.[0]
     const symbolCode = SYMBOL_CODES.has(firstWinner?.symbol_code) ? firstWinner.symbol_code : 'orange-hexagon'
-    setLuckyVideoSource(getVotifySymbolVideoUrl(symbolCode))
+    const selectedVideo = VOTIFY_SYMBOL_VIDEO_URLS[symbolCode] || DEFAULT_LUCKY_VIDEO_URL
+    setLuckyVideoSource(selectedVideo)
     // Winner data stays hidden until the selected race clip reaches 9 seconds.
     setLuckyPendingResult(drawForReveal)
   }
@@ -304,11 +270,6 @@ export default function App() {
     setLuckyVideoReveal(false)
     setLuckyVideoError(false)
   }, [selected])
-
-  useEffect(() => {
-    setLiveVideoReveal(false)
-    setLiveVideoError(false)
-  }, [liveDraw?.id])
 
   useEffect(() => {
     let active = true
@@ -341,10 +302,6 @@ export default function App() {
   useEffect(() => {
     if (tab === 'admin' && isAdmin && selected) refreshLuckyDrawOverview()
   }, [tab, isAdmin, selected, refreshLuckyDrawOverview])
-
-  useEffect(() => {
-    if (tab === 'admin' && isAdmin && adminSection === 'lucky') refreshLuckyVideoStatus()
-  }, [tab, isAdmin, adminSection])
 
   useEffect(() => {
     if (!liveCompetitionId && competitions.length) setLiveCompetitionId(competitions[0].id)
@@ -2701,9 +2658,9 @@ export default function App() {
                 <div className="public-race-video-frame">
                   {!liveVideoError ? (
                     <video
-                      key={liveDraw.id + '-' + (liveDraw.winners?.[0]?.symbol_code || 'orange-hexagon')}
+                      key={liveDraw.id}
                       className="public-race-video"
-                      src={getVotifySymbolVideoUrl(liveDraw.winners?.[0]?.symbol_code || 'orange-hexagon')}
+                      src="https://drive.google.com/uc?export=download&id=14yx9Q7nb9rTkRnIVluXrZwVhLuMYeY21"
                       controls
                       playsInline
                       preload="metadata"
@@ -2713,8 +2670,8 @@ export default function App() {
                     />
                   ) : (
                     <div className="public-race-video-error">
-                      <strong>VIDEO SIMBOL TIDAK DAPAT DIMUATKAN</strong>
-                      <span>Organizer perlu memuat naik video MP4 untuk simbol pemenang ini.</span>
+                      <strong>VIDEO TIDAK DAPAT DIMUATKAN</strong>
+                      <span>Pastikan pautan Google Drive membenarkan akses kepada sesiapa yang mempunyai pautan.</span>
                     </div>
                   )}
                   {liveVideoReveal && (
@@ -2889,43 +2846,12 @@ export default function App() {
                       </div>
                       <p className="lucky-draw-note">Setiap pengundi hanya boleh menang sekali bagi pertandingan ini. Cabutan dibuat secara rawak di server. Nama penuh pemenang hanya dipaparkan kepada organizer, bukan kepada umum.</p>
                       {((luckyOverview?.anonymous_voter_count || 0) > 0 || (luckyOverview?.missing_name_count || 0) > 0) && <p className="lucky-draw-warning">Perhatian: terdapat undian lama yang belum mempunyai nama penuh. Pengundi ini masih boleh terpilih, tetapi sistem hanya boleh memaparkan kod pengundi atau e-mel bertopeng. Pengundi berakaun boleh log masuk dan melengkapkan nama sebelum cabutan.</p>}
-                      <div className="lucky-video-assets">
-                        <div className="lucky-video-assets-heading">
-                          <strong>VIDEO PEMENANG MENGIKUT SIMBOL</strong>
-                          <span>Muat naik setiap klip MP4. Maksimum 20 MB untuk setiap video.</span>
-                        </div>
-                        <div className="lucky-video-assets-grid">
-                          {VOTIFY_SYMBOLS.map(symbol => (
-                            <div className="lucky-video-asset-row" key={symbol.code}>
-                              <span className="lucky-video-symbol" style={{ color: symbol.color }}>{symbol.shape}</span>
-                              <div className="lucky-video-asset-info">
-                                <strong>{symbol.name}</strong>
-                                <small>{symbol.sourceFile} · {luckyVideoStatus[symbol.code] ? 'VIDEO SUDAH DIMUAT NAIK' : 'BELUM DIMUAT NAIK'}</small>
-                              </div>
-                              <label className="lucky-video-upload">
-                                <input
-                                  type="file"
-                                  accept="video/mp4,.mp4"
-                                  disabled={luckyVideoUploading !== ''}
-                                  onChange={event => {
-                                    const file = event.target.files?.[0]
-                                    if (file) uploadLuckySymbolVideo(symbol.code, file)
-                                    event.target.value = ''
-                                  }}
-                                />
-                                <span>{luckyVideoUploading === symbol.code ? 'UPLOADING...' : luckyVideoStatus[symbol.code] ? 'GANTI VIDEO' : 'PILIH VIDEO'}</span>
-                              </label>
-                            </div>
-                          ))}
-                        </div>
-                        <p className="lucky-video-storage-note">Video disimpan dalam Supabase Storage percuma. Setiap simbol akan memainkan klipnya sendiri apabila terpilih.</p>
-                      </div>
                       <form className="lucky-draw-form" onSubmit={runLuckyDraw}>
                         <label htmlFor="lucky-prize">NAMA HADIAH / CABUTAN</label>
                         <input id="lucky-prize" maxLength={100} placeholder="Contoh: Hadiah Utama" value={luckyPrize} onChange={e => setLuckyPrize(e.target.value)} required />
                         <label htmlFor="lucky-winner-count">BILANGAN PEMENANG</label>
                         <input id="lucky-winner-count" type="number" min="1" max="100" step="1" value={luckyWinnerCount} onChange={e => setLuckyWinnerCount(e.target.value)} required />
-                        <button className="primary form-button" type="submit" disabled={luckyDrawing || luckyVideoUploading !== '' || VOTIFY_SYMBOLS.some(symbol => !luckyVideoStatus[symbol.code]) || !selected || !(luckyOverview?.eligible_count > 0)}>{luckyDrawing ? 'SEDANG MEMBUAT CABUTAN...' : '🎉 START LUCKY DRAW'}</button>
+                        <button className="primary form-button" type="submit" disabled={luckyDrawing || !selected || !(luckyOverview?.eligible_count > 0)}>{luckyDrawing ? 'SEDANG MEMBUAT CABUTAN...' : '🎉 START LUCKY DRAW'}</button>
                       </form>
                       {luckyDrawing && (
                         <div className="lucky-countdown-stage public-race-reveal" role="status" aria-live="assertive">
@@ -2955,8 +2881,8 @@ export default function App() {
                               />
                             ) : (
                               <div className="public-race-video-error">
-                                <strong>VIDEO SIMBOL TIDAK DAPAT DIMUATKAN</strong>
-                                <span>Semak semula video MP4 yang dimuat naik untuk simbol pemenang. Pemenang belum dipaparkan.</span>
+                                <strong>VIDEO TIDAK DAPAT DIMUATKAN</strong>
+                                <span>Pastikan video Google Drive ditetapkan kepada “Anyone with the link”. Pemenang belum dipaparkan.</span>
                               </div>
                             )}
                             {luckyVideoReveal && luckyResult && (
