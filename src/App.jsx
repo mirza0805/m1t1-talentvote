@@ -95,6 +95,12 @@ export default function App() {
   const [luckyOverview, setLuckyOverview] = useState(null)
   const [luckyResult, setLuckyResult] = useState(null)
   const [luckyDrawing, setLuckyDrawing] = useState(false)
+  const [luckyCountdown, setLuckyCountdown] = useState(null)
+  const [adminSection, setAdminSection] = useState('management')
+  const [voterFullName, setVoterFullName] = useState('')
+  const [voterProfileSaved, setVoterProfileSaved] = useState(false)
+  const [voterProfileLoading, setVoterProfileLoading] = useState(false)
+  const [voterNameConsent, setVoterNameConsent] = useState(false)
 
   const competition = competitions.find(c => c.id === selected)
   const totalVotes = Object.values(totals).reduce((a, b) => a + b, 0)
@@ -157,6 +163,20 @@ export default function App() {
     setLuckyOverview(data || null)
   }, [isAdmin, selected])
 
+  async function saveVoterProfile(e) {
+    e.preventDefault()
+    const fullName = voterFullName.trim().replace(/\\s+/g, ' ')
+    if (!user || fullName.length < 3 || fullName.length > 120) return notify('Sila masukkan nama penuh (3 hingga 120 aksara).')
+    if (!voterNameConsent) return notify('Sila sahkan persetujuan penggunaan nama untuk Lucky Draw.')
+    setLoading(true)
+    const { error } = await supabase.from('voter_profiles').upsert({ user_id: user.id, full_name: fullName, updated_at: new Date().toISOString() }, { onConflict: 'user_id' })
+    setLoading(false)
+    if (error) return notify('Nama tidak dapat disimpan: ' + error.message)
+    setVoterFullName(fullName)
+    setVoterProfileSaved(true)
+    notify('Nama penuh berjaya disimpan. Anda boleh mengundi sekarang.')
+  }
+
   async function runLuckyDraw(e) {
     e.preventDefault()
     if (!isAdmin || !selected || luckyDrawing) return
@@ -167,15 +187,22 @@ export default function App() {
     const confirmed = window.confirm(`Run a random draw for ${count} winner(s) for "${luckyPrize.trim()}" in ${competition?.name || 'this competition'}? Winners from earlier draws in this competition will be excluded.`)
     if (!confirmed) return
     setLuckyDrawing(true)
+    setLuckyCountdown(null)
     setLuckyResult(null)
     const { data, error } = await supabase.rpc('run_lucky_draw', {
       p_competition_id: selected,
       p_prize_label: luckyPrize.trim(),
       p_winner_count: count
     })
-    setLuckyDrawing(false)
-    if (error) return notify('Lucky Draw failed: ' + error.message)
+    if (error) { setLuckyDrawing(false); return notify('Lucky Draw failed: ' + error.message) }
+    for (const number of [3, 2, 1]) {
+      setLuckyCountdown(number)
+      await new Promise(resolve => window.setTimeout(resolve, 900))
+    }
+    setLuckyCountdown(0)
     setLuckyResult(data)
+    setLuckyCountdown(null)
+    setLuckyDrawing(false)
     setLuckyPrize('')
     await refreshLuckyDrawOverview()
     notify('Lucky Draw completed successfully.')
@@ -183,7 +210,24 @@ export default function App() {
 
   useEffect(() => {
     setLuckyResult(null)
+    setLuckyCountdown(null)
   }, [selected])
+
+  useEffect(() => {
+    let active = true
+    async function loadVoterProfile() {
+      if (!user || isAdmin) { setVoterProfileSaved(false); setVoterProfileLoading(false); return }
+      setVoterProfileLoading(true)
+      const { data, error } = await supabase.from('voter_profiles').select('full_name').eq('user_id', user.id).maybeSingle()
+      if (!active) return
+      if (error) notify('Could not load your voter profile: ' + error.message)
+      setVoterFullName(data?.full_name || '')
+      setVoterProfileSaved(!!data?.full_name)
+      setVoterProfileLoading(false)
+    }
+    loadVoterProfile()
+    return () => { active = false }
+  }, [user, isAdmin])
 
   useEffect(() => {
     if (tab === 'admin' && isAdmin && selected) refreshLuckyDrawOverview()
@@ -1955,6 +1999,7 @@ export default function App() {
 
   async function castVote(participantId) {
     if (!user) return notify('Please sign in with your email before voting.')
+    if (!voterProfileSaved) return notify('Sila simpan nama penuh sebelum mengundi.')
     if (!selected || competition?.status !== 'open') {
       return notify('Voting is not open right now.')
     }
@@ -2343,6 +2388,23 @@ export default function App() {
               </div>
             )}
 
+            {user && !isAdmin && !voteReceipt && (
+              <div className="voter-name-card">
+                {voterProfileLoading ? <p>Memuatkan profil pengundi...</p> : voterProfileSaved ? (
+                  <p className="voter-name-saved"><CheckCircle size={16} /> Nama pengundi: <strong>{voterFullName}</strong></p>
+                ) : (
+                  <form onSubmit={saveVoterProfile}>
+                    <h3>SEBELUM MENGUNDI</h3>
+                    <p>Masukkan nama penuh supaya pemenang Lucky Draw dapat dikenal pasti dan dihubungi oleh organizer.</p>
+                    <label htmlFor="voter-full-name">NAMA PENUH</label>
+                    <input id="voter-full-name" type="text" autoComplete="name" minLength="3" maxLength="120" placeholder="Seperti nama pada kad pelajar" value={voterFullName} onChange={e => setVoterFullName(e.target.value)} required />
+                    <label className="voter-consent"><input type="checkbox" checked={voterNameConsent} onChange={e => setVoterNameConsent(e.target.checked)} /> Saya bersetuju nama ini digunakan untuk pengesahan pemenang Lucky Draw. Nama hanya dipaparkan kepada organizer jika saya menang.</label>
+                    <button className="primary form-button" disabled={loading || !voterNameConsent}>{loading ? 'MENYIMPAN...' : 'SIMPAN NAMA & TERUSKAN'}</button>
+                  </form>
+                )}
+              </div>
+            )}
+
             {voteReceipt && (
               <div className="thankyou">
                 <div className="success-icon"><CheckCircle size={27} /></div>
@@ -2378,7 +2440,7 @@ export default function App() {
                 ) : <div className="avatar">{p.name.charAt(0).toUpperCase()}</div>}
                 <div className="person"><strong>{p.name}</strong><small>CONTESTANT #{index + 1}</small></div>
                 <button className="primary vote-button"
-                  disabled={loading || competition?.status !== 'open' || !user || hasVoted}
+                  disabled={loading || competition?.status !== 'open' || !user || !voterProfileSaved || hasVoted}
                   onClick={() => castVote(p.id)}>VOTE</button>
               </div>
             ))}
@@ -2452,6 +2514,10 @@ export default function App() {
               <>
                 <p className="admin-email">Logged in as: {user.email}</p>
                 <button className="secondary" onClick={logout}><LogOut size={14} /> LOGOUT</button>
+                <div className="admin-section-switch" role="tablist" aria-label="Admin sections">
+                  <button type="button" className={adminSection === 'management' ? 'active' : ''} onClick={() => setAdminSection('management')}>⚙️ COMPETITION MANAGEMENT</button>
+                  <button type="button" className={adminSection === 'lucky' ? 'active' : ''} onClick={() => { setAdminSection('lucky'); refreshLuckyDrawOverview() }}>🎁 LUCKY DRAW</button>
+                </div>
 
                 {competition && (
                   <div className="edit-competition">
@@ -2473,6 +2539,7 @@ export default function App() {
 
                 {competition && (
                   <>
+                    {adminSection === 'management' && <>
                     <h3>Competition Management</h3>
                     <p className="status-line">CURRENT STATUS: <strong>{competition.status?.toUpperCase()}</strong></p>
                     <div className="admin-actions">
@@ -2557,7 +2624,8 @@ export default function App() {
                       <button className="primary form-button" disabled={loading}><Plus size={14} /> {loading ? 'UPLOADING...' : 'ADD PARTICIPANT'}</button>
                     </form>
 
-                    <section className="lucky-draw-panel" aria-labelledby="lucky-draw-title">
+                    </>}
+                    {adminSection === 'lucky' && <section className="lucky-draw-panel" aria-labelledby="lucky-draw-title">
                       <div className="lucky-draw-heading">
                         <div className="lucky-draw-icon">🎁</div>
                         <div><h3 id="lucky-draw-title">Votify Lucky Draw</h3><p>Cabutan hanya untuk pengundi unik pertandingan ini.</p></div>
@@ -2576,6 +2644,15 @@ export default function App() {
                         <input id="lucky-winner-count" type="number" min="1" max="100" step="1" value={luckyWinnerCount} onChange={e => setLuckyWinnerCount(e.target.value)} required />
                         <button className="primary form-button" type="submit" disabled={luckyDrawing || !selected || !(luckyOverview?.eligible_count > 0)}>{luckyDrawing ? 'SEDANG MEMBUAT CABUTAN...' : '🎉 START LUCKY DRAW'}</button>
                       </form>
+                      {luckyDrawing && (
+                        <div className="lucky-countdown-stage" role="status" aria-live="assertive">
+                          <div className="lucky-stage-beam"></div><span className="lucky-stage-kicker">VOTIFY • LIVE DRAW</span>
+                          <div className="lucky-count-number" key={luckyCountdown}>{luckyCountdown === 0 ? 'REVEAL' : luckyCountdown ?? '...'}</div>
+                          <h4>{luckyCountdown === 0 ? 'PEMENANG DISAHKAN!' : 'SEDANG MEMILIH PEMENANG'}</h4>
+                          <p>{competition?.name} • {luckyPrize || 'Lucky Draw'}</p>
+                          <div className="lucky-stage-pulse"><i></i><i></i><i></i></div>
+                        </div>
+                      )}
                       {luckyResult && (
                         <div className="lucky-winner-reveal" aria-live="polite">
                           <span className="lucky-winner-kicker">CABUTAN SELESAI</span>
@@ -2591,7 +2668,7 @@ export default function App() {
                           <div className="lucky-history-winners">{(draw.winners || []).map(w => <span key={w.winner_order}>#{w.winner_order} {w.display_label}</span>)}</div>
                         </div>
                       ))}
-                    </section>
+                    </section>}
                   </>
                 )}
               </>
