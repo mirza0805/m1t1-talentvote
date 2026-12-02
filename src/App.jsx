@@ -2606,24 +2606,15 @@ export default function App() {
             {liveDraw && liveCountdown === null && (
               <div className="public-race-reveal">
                 <div className="public-race-video-frame">
-                  {!liveVideoError ? (
-                    <video
-                      key={liveDraw.id}
-                      className="public-race-video"
-                      src="https://drive.google.com/uc?export=download&id=14yx9Q7nb9rTkRnIVluXrZwVhLuMYeY21"
-                      controls
-                      playsInline
-                      preload="metadata"
-                      onTimeUpdate={e => setLiveVideoReveal(e.currentTarget.currentTime >= 9)}
-                      onError={() => setLiveVideoError(true)}
-                      onPlay={() => setLiveVideoReveal(false)}
-                    />
-                  ) : (
-                    <div className="public-race-video-error">
-                      <strong>VIDEO TIDAK DAPAT DIMUATKAN</strong>
-                      <span>Pastikan pautan Google Drive membenarkan akses kepada sesiapa yang mempunyai pautan.</span>
-                    </div>
-                  )}
+                  <iframe
+                    key={liveDraw.id}
+                    className="public-race-video"
+                    src="https://drive.google.com/file/d/14yx9Q7nb9rTkRnIVluXrZwVhLuMYeY21/preview"
+                    title="Video cabutan bertuah Votify"
+                    allow="autoplay; encrypted-media; picture-in-picture"
+                    allowFullScreen
+                    loading="eager"
+                  />
                   {liveVideoReveal && (
                     <div className="public-race-winner-overlay" aria-live="polite">
                       <span>🏁 LUCKY DRAW WINNER</span>
