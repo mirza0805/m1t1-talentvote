@@ -201,12 +201,16 @@ export default function App() {
       p_winner_count: count
     })
     if (error) { setLuckyDrawing(false); return notify('Lucky Draw failed: ' + error.message) }
+    // Suspense phase: the server has already selected the winners securely.
+    // The wheel is a visual reveal animation, not the source of randomness.
+    setLuckyCountdown('SPIN')
+    await new Promise(resolve => window.setTimeout(resolve, 12000))
     for (const number of [3, 2, 1]) {
       setLuckyCountdown(number)
-      await new Promise(resolve => window.setTimeout(resolve, 900))
+      await new Promise(resolve => window.setTimeout(resolve, 1100))
     }
     setLuckyCountdown(0)
-    await new Promise(resolve => window.setTimeout(resolve, 650))
+    await new Promise(resolve => window.setTimeout(resolve, 1000))
     setLuckyResult(data)
     setLuckyCountdown(null)
     setLuckyDrawing(false)
@@ -2756,12 +2760,30 @@ export default function App() {
                         <button className="primary form-button" type="submit" disabled={luckyDrawing || !selected || !(luckyOverview?.eligible_count > 0)}>{luckyDrawing ? 'SEDANG MEMBUAT CABUTAN...' : '🎉 START LUCKY DRAW'}</button>
                       </form>
                       {luckyDrawing && (
-                        <div className="lucky-countdown-stage" role="status" aria-live="assertive">
-                          <div className="lucky-stage-beam"></div><span className="lucky-stage-kicker">VOTIFY • LIVE DRAW</span>
-                          <div className="lucky-count-number" key={luckyCountdown}>{luckyCountdown === 0 ? 'REVEAL' : luckyCountdown ?? '...'}</div>
-                          <h4>{luckyCountdown === 0 ? 'PEMENANG DISAHKAN!' : 'SEDANG MEMILIH PEMENANG'}</h4>
-                          <p>{competition?.name} • {luckyPrize || 'Lucky Draw'}</p>
-                          <div className="lucky-stage-pulse"><i></i><i></i><i></i></div>
+                        <div className={`lucky-countdown-stage lucky-wheel-stage ${luckyCountdown === 'SPIN' ? 'is-spinning' : ''}`} role="status" aria-live="assertive">
+                          <div className="lucky-stage-beam"></div>
+                          <span className="lucky-stage-kicker">VOTIFY • GRAND LUCKY DRAW</span>
+                          {luckyCountdown === 'SPIN' ? (
+                            <>
+                              <div className="lucky-wheel-wrap" aria-hidden="true">
+                                <span className="lucky-wheel-pointer"></span>
+                                <div className="lucky-wheel">
+                                  <div className="lucky-wheel-hub">V</div>
+                                </div>
+                              </div>
+                              <h4>RODA SEDANG BERPUTAR!</h4>
+                              <p>{competition?.name} • {luckyPrize || 'Lucky Draw'}</p>
+                              <div className="lucky-race-lights"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                              <span className="lucky-wheel-caption">SIAPAKAH YANG AKAN MENANG?</span>
+                            </>
+                          ) : (
+                            <>
+                              <div className="lucky-count-number" key={luckyCountdown}>{luckyCountdown === 0 ? 'REVEAL' : luckyCountdown}</div>
+                              <h4>{luckyCountdown === 0 ? 'PEMENANG DISAHKAN!' : 'KEPUTUSAN HAMPIR TIBA'}</h4>
+                              <p>{competition?.name} • {luckyPrize || 'Lucky Draw'}</p>
+                              <div className="lucky-stage-pulse"><i></i><i></i><i></i></div>
+                            </>
+                          )}
                         </div>
                       )}
                       {luckyResult && (
