@@ -1090,3 +1090,10 @@ footer span{color:#5b21f5}
 .lucky-wheel-caption{font-size:9px;letter-spacing:2px;font-weight:900;color:#ffe8ad;text-shadow:0 0 12px #ffcf68}
 @media(max-width:520px){.lucky-wheel-stage{min-height:410px;padding:24px 12px}.lucky-wheel-wrap{width:min(70vw,250px)}}
 @media(prefers-reduced-motion:reduce){.lucky-wheel-stage.is-spinning .lucky-wheel,.lucky-race-lights i{animation:none!important}}
+
+
+/* Entrant names printed around the spinning wheel */
+.lucky-wheel-labels{position:absolute;inset:0;z-index:1;pointer-events:none}
+.lucky-wheel-labels span{position:absolute;left:50%;top:50%;width:84px;margin-left:-42px;margin-top:-7px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:900 8px/14px 'Space Grotesk',sans-serif;letter-spacing:.25px;color:#fff;text-shadow:0 1px 3px #17113e,0 0 7px #17113e;transform:rotate(calc(var(--wheel-index)*30deg)) translateY(-83px) rotate(90deg);transform-origin:center center}
+.lucky-wheel-hub{z-index:3}
+@media(max-width:520px){.lucky-wheel-labels span{width:72px;margin-left:-36px;font-size:7px;transform:rotate(calc(var(--wheel-index)*30deg)) translateY(-72px) rotate(90deg)}}
