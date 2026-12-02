@@ -1044,3 +1044,27 @@ footer span{color:#5b21f5}
 @keyframes lucky-winner-row{from{opacity:0;transform:translateX(-18px)}to{opacity:1;transform:none}}
 @media(max-width:520px){.admin-section-switch{grid-template-columns:1fr}.admin-section-switch button{font-size:10px}.lucky-countdown-stage{min-height:270px;padding:28px 12px}}
 @media(prefers-reduced-motion:reduce){.lucky-countdown-stage:before,.lucky-countdown-stage:after,.lucky-stage-beam,.lucky-count-number,.lucky-stage-pulse i,.lucky-winner-reveal,.lucky-winner-row{animation:none!important}}
+
+
+/* PUBLIC LIVE LUCKY DRAW BROADCAST */
+.public-live-draw{max-width:850px;margin:28px auto;overflow:hidden}
+.public-live-head{text-align:center;padding:18px 10px 22px}
+.public-live-head h2{margin:14px 0 8px;font-family:Orbitron,sans-serif;letter-spacing:1px}
+.public-live-head p{color:var(--muted,#aebbd5);font-size:13px}
+.public-live-pill{display:inline-flex;align-items:center;gap:9px;padding:8px 14px;border:1px solid #ff547b88;border-radius:30px;background:#ff426b16;color:#ff8aa4;font-size:10px;font-weight:900;letter-spacing:2px}
+.public-live-pill i{width:8px;height:8px;border-radius:50%;background:#ff426b;box-shadow:0 0 14px #ff426b;animation:live-indicator 1.2s ease-in-out infinite}
+.public-live-draw>label{display:block;margin:8px 0;color:#b7c9ee;font-size:10px;font-weight:900;letter-spacing:1.3px}
+.public-live-draw>select{width:100%;max-width:100%;padding:13px 14px;border:1px solid #6579b5;border-radius:10px;background:#0c1734;color:#fff}
+.public-live-status{margin:14px 0;padding:9px 12px;border-radius:9px;background:#0a1730;color:#83f2dc;font-size:11px;text-align:center;letter-spacing:.5px}
+.public-live-empty{display:grid;justify-items:center;gap:10px;margin-top:18px;padding:45px 22px;text-align:center;border:1px dashed #6579a6;border-radius:18px;background:radial-gradient(ellipse at 50% 0,#273d7133,transparent 70%)}
+.public-live-empty>div{font-size:44px;filter:drop-shadow(0 0 14px #6eeaff)}
+.public-live-empty h3{margin:0;color:#ffe29a;font:900 15px Orbitron,sans-serif;letter-spacing:1px}
+.public-live-empty p{max-width:490px;margin:0;color:#c1cde4;font-size:12px;line-height:1.7}
+.public-countdown{margin-top:18px}
+.public-live-winners{margin-top:20px;padding:25px 18px;border:1px solid #eacb75;border-radius:18px;background:radial-gradient(ellipse at 50% 0,#463b6c,#111a38 72%);text-align:center;box-shadow:0 0 32px #ffce6540}
+.public-live-winners h3{margin:8px 0;color:#ffe29a;font:900 22px Orbitron,sans-serif}
+.public-live-winners>p{color:#d5e0f6;font-size:12px}
+.public-live-winners .lucky-winner-row{max-width:540px;margin:12px auto}
+.public-live-privacy{margin-top:18px!important;color:#9eb2d4!important;font-size:10px!important}
+@keyframes live-indicator{0%,100%{opacity:.45;transform:scale(.8)}50%{opacity:1;transform:scale(1.35)}}
+@media(max-width:600px){.public-live-draw{padding:16px}.public-live-head h2{font-size:20px}.public-live-empty{padding:32px 15px}}
