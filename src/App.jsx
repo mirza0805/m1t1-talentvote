@@ -2669,28 +2669,46 @@ export default function App() {
             {liveDraw && liveCountdown === null && (
               <div className="public-race-reveal">
                 <div className="public-race-video-frame">
-                  <iframe
+                  <video
                     key={liveDraw.id}
                     className="public-race-video"
-                    src="https://drive.google.com/file/d/14yx9Q7nb9rTkRnIVluXrZwVhLuMYeY21/preview"
-                    title="Video cabutan bertuah Votify"
-                    allow="autoplay; encrypted-media; picture-in-picture"
-                    allowFullScreen
-                    loading="eager"
+                    src={VOTIFY_SYMBOL_VIDEO_URLS[liveDraw.winners?.[0]?.symbol_code] || DEFAULT_LUCKY_VIDEO_URL}
+                    autoPlay
+                    muted
+                    playsInline
+                    preload="auto"
+                    onTimeUpdate={e => {
+                      const duration = e.currentTarget.duration
+                      if (Number.isFinite(duration) && duration > 0 && e.currentTarget.currentTime >= Math.min(9, duration - 0.2)) {
+                        setLiveVideoReveal(true)
+                      }
+                    }}
+                    onEnded={() => setLiveVideoReveal(true)}
+                    onError={() => {
+                      setLiveVideoError(true)
+                      setLiveVideoReveal(true)
+                    }}
                   />
+                  {liveVideoError && (
+                    <div className="public-race-video-error">
+                      <strong>VIDEO TIDAK DAPAT DIMUATKAN</strong>
+                      <span>Keputusan cabutan tetap dipaparkan di atas.</span>
+                    </div>
+                  )}
                   {liveVideoReveal && (
-                    <div className="public-race-winner-overlay" aria-live="polite">
+                    <div className="public-race-winner-overlay" aria-live="polite" data-symbol={liveDraw.winners?.[0]?.symbol_code || 'orange-hexagon'}>
                       <span>🏁 LUCKY DRAW WINNER</span>
-                      {(liveDraw.winners || []).map(w => (
-                        <strong key={w.winner_order}>{w.display_label}</strong>
-                      ))}
+                      {(liveDraw.winners || []).map(w => {
+                        const symbol = VOTIFY_SYMBOLS.find(item => item.code === w.symbol_code) || VOTIFY_SYMBOLS[4]
+                        return <strong key={w.winner_order}><i aria-hidden="true">{symbol.shape}</i> {w.display_label}</strong>
+                      })}
                     </div>
                   )}
                 </div>
                 <div className="public-race-caption">
                   <strong>{liveDraw.prize_label}</strong>
                   <span>{liveDraw.competition_name}</span>
-                  <small>Nama pemenang akan muncul selepas saat ke-9 apabila pelumba emas melepasi garisan penamat.</small>
+                  <small>Nama pemenang muncul apabila video sampai ke garisan penamat. Frame terakhir video kekal sebagai latar keputusan.</small>
                 </div>
                 <p className="public-live-privacy">Nama pemenang dipaparkan kepada semua penonton. E-mel dan maklumat akaun dirahsiakan.</p>
               </div>
@@ -2870,7 +2888,9 @@ export default function App() {
                                 playsInline
                                 preload="auto"
                                 onTimeUpdate={e => {
-                                  if (e.currentTarget.currentTime >= 9 && luckyPendingResult && !luckyVideoReveal) {
+                                  const duration = e.currentTarget.duration
+                                  const revealAt = Number.isFinite(duration) && duration > 0 ? Math.min(9, duration - 0.2) : 9
+                                  if (e.currentTarget.currentTime >= revealAt && luckyPendingResult && !luckyVideoReveal) {
                                     setLuckyVideoReveal(true)
                                     setLuckyResult(luckyPendingResult)
                                     setLuckyPendingResult(null)
@@ -2881,7 +2901,31 @@ export default function App() {
                                     notify('Lucky Draw completed successfully.')
                                   }
                                 }}
-                                onError={() => setLuckyVideoError(true)}
+                                onEnded={() => {
+                                  if (luckyPendingResult) {
+                                    setLuckyVideoReveal(true)
+                                    setLuckyResult(luckyPendingResult)
+                                    setLuckyPendingResult(null)
+                                    setLuckyCountdown(null)
+                                    setLuckyDrawing(false)
+                                    setLuckyPrize('')
+                                    refreshLuckyDrawOverview()
+                                    notify('Lucky Draw completed successfully.')
+                                  }
+                                }}
+                                onError={() => {
+                                  setLuckyVideoError(true)
+                                  if (luckyPendingResult) {
+                                    setLuckyVideoReveal(true)
+                                    setLuckyResult(luckyPendingResult)
+                                    setLuckyPendingResult(null)
+                                    setLuckyCountdown(null)
+                                    setLuckyDrawing(false)
+                                    setLuckyPrize('')
+                                    refreshLuckyDrawOverview()
+                                    notify('Video gagal dimuatkan. Keputusan Lucky Draw tetap tersedia.')
+                                  }
+                                }}
                               />
                             ) : (
                               <div className="public-race-video-error">
