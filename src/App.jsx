@@ -59,6 +59,14 @@ const VOTIFY_SYMBOLS = [
   { code: 'purple-star', name: 'Purple Star', shape: '★', color: '#a855f7', light: '#e9d5ff', videoUrl: '' },
   { code: 'orange-hexagon', name: 'Orange Hexagon', shape: '⬢', color: '#f97316', light: '#fed7aa', videoUrl: '' }
 ]
+const VOTIFY_SYMBOL_VIDEO_URLS = {
+  'red-triangle': '',
+  'cyan-cube': '',
+  'lime-sphere': '',
+  'purple-star': '',
+  'orange-hexagon': ''
+}
+const DEFAULT_LUCKY_VIDEO_URL = 'https://drive.google.com/uc?export=download&id=14yx9Q7nb9rTkRnIVluXrZwVhLuMYeY21'
 const SYMBOL_CODES = new Set(VOTIFY_SYMBOLS.map(item => item.code))
 function getStoredVotifySymbol(userId) {
   if (!userId) return null
@@ -121,6 +129,7 @@ export default function App() {
   const [luckyCountdown, setLuckyCountdown] = useState(null)
   const [luckyPendingResult, setLuckyPendingResult] = useState(null)
   const [luckyVideoReveal, setLuckyVideoReveal] = useState(false)
+  const [luckyVideoSource, setLuckyVideoSource] = useState(DEFAULT_LUCKY_VIDEO_URL)
   const [luckyVideoError, setLuckyVideoError] = useState(false)
   const [luckyWheelNames, setLuckyWheelNames] = useState([])
   const [adminSection, setAdminSection] = useState('management')
@@ -241,8 +250,17 @@ export default function App() {
       setLuckyCountdown(null)
       return notify('Lucky Draw failed: ' + error.message)
     }
-    // Server-selected winners stay hidden until the race video reaches 9 seconds.
-    setLuckyPendingResult(data)
+    // Load the public-safe winner payload including the assigned symbol code.
+    const { data: publicDraw, error: publicDrawError } = await supabase.rpc('get_public_lucky_draw', {
+      p_competition_id: selected
+    })
+    const drawForReveal = !publicDrawError && publicDraw ? publicDraw : data
+    const firstWinner = drawForReveal?.winners?.[0]
+    const symbolCode = SYMBOL_CODES.has(firstWinner?.symbol_code) ? firstWinner.symbol_code : 'orange-hexagon'
+    const selectedVideo = VOTIFY_SYMBOL_VIDEO_URLS[symbolCode] || DEFAULT_LUCKY_VIDEO_URL
+    setLuckyVideoSource(selectedVideo)
+    // Winner data stays hidden until the selected race clip reaches 9 seconds.
+    setLuckyPendingResult(drawForReveal)
   }
 
   useEffect(() => {
@@ -2642,7 +2660,7 @@ export default function App() {
                     <video
                       key={liveDraw.id}
                       className="public-race-video"
-                      src="https://drive.google.com/uc?export=download&id=14yx9Q7nb9rTkRnIVluXrZwVhLuMYeY21"
+                      src={luckyVideoSource}
                       controls
                       playsInline
                       preload="metadata"
@@ -2868,9 +2886,12 @@ export default function App() {
                               </div>
                             )}
                             {luckyVideoReveal && luckyResult && (
-                              <div className="public-race-winner-overlay" aria-live="polite">
+                              <div className="public-race-winner-overlay" aria-live="polite" data-symbol={luckyResult.winners?.[0]?.symbol_code || 'orange-hexagon'}>
                                 <span>🏁 LUCKY DRAW WINNER</span>
-                                {(luckyResult.winners || []).map(w => <strong key={w.winner_order}>{w.display_label}</strong>)}
+                                {(luckyResult.winners || []).map(w => {
+                                  const symbol = VOTIFY_SYMBOLS.find(item => item.code === w.symbol_code) || VOTIFY_SYMBOLS[4]
+                                  return <strong key={w.winner_order}><i aria-hidden="true">{symbol.shape}</i> {w.display_label}</strong>
+                                })}
                               </div>
                             )}
                           </div>
