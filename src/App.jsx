@@ -2590,7 +2590,7 @@ export default function App() {
                 <h3>{liveDraw.prize_label}</h3>
                 <p>{liveDraw.competition_name}</p>
                 {(liveDraw.winners || []).map(w => <div className="lucky-winner-row" key={w.winner_order}><span>#{w.winner_order}</span><strong>{w.display_label}</strong><small>PEMENANG</small></div>)}
-                <p className="public-live-privacy">Identiti penuh pemenang hanya boleh dilihat oleh organizer.</p>
+                <p className="public-live-privacy">Nama pemenang dipaparkan kepada semua penonton. E-mel dan maklumat akaun dirahsiakan.</p>
               </div>
             )}
           </section>
