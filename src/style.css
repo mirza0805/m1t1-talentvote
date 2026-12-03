@@ -1138,3 +1138,77 @@ footer span{color:#5b21f5}
 .public-race-winner-overlay[data-symbol="purple-star"] strong{color:#e9d5ff;text-shadow:0 2px 0 #7e22ce,0 4px 0 #581c87,0 7px 18px #000,0 0 24px #a855f7}
 .public-race-winner-overlay[data-symbol="orange-hexagon"] strong{color:#fed7aa;text-shadow:0 2px 0 #c2410c,0 4px 0 #7c2d12,0 7px 18px #000,0 0 24px #f97316}
 .public-race-winner-overlay strong i{font-style:normal;font-size:.8em;display:inline-block;animation:votify-symbol-float 1.6s ease-in-out infinite}
+
+
+/* VOTIFY PERSONALIZED FULL-APP THEMES — driven by each voter's assigned symbol */
+.app[data-symbol]{
+  --symbol-soft:color-mix(in srgb,var(--symbol-color) 15%,#11152f);
+  --symbol-border:color-mix(in srgb,var(--symbol-color) 48%,#32365f);
+  --symbol-glow:color-mix(in srgb,var(--symbol-color) 32%,transparent);
+  background:
+    radial-gradient(ellipse at 8% 8%,color-mix(in srgb,var(--symbol-color) 24%,transparent),transparent 38%),
+    radial-gradient(ellipse at 92% 22%,color-mix(in srgb,var(--symbol-light) 17%,transparent),transparent 36%),
+    radial-gradient(ellipse at 50% 100%,color-mix(in srgb,var(--symbol-color) 12%,transparent),transparent 45%),
+    #070817;
+}
+.app[data-symbol]::before{
+  content:"";position:fixed;z-index:-1;pointer-events:none;right:-24px;top:18%;
+  font-size:clamp(180px,32vw,390px);line-height:1;font-weight:900;
+  color:var(--symbol-color);opacity:.035;transform:rotate(13deg);
+  text-shadow:0 0 55px var(--symbol-color);
+}
+.app[data-symbol="red-triangle"]::before{content:"▲"}
+.app[data-symbol="cyan-cube"]::before{content:"◆"}
+.app[data-symbol="lime-sphere"]::before{content:"●"}
+.app[data-symbol="purple-star"]::before{content:"★"}
+.app[data-symbol="orange-hexagon"]::before{content:"⬢"}
+.app[data-symbol] .site-header .logo{border-color:var(--symbol-color);box-shadow:0 0 24px var(--symbol-glow)}
+.app[data-symbol] .brand h1 span{background:none;color:var(--symbol-light);-webkit-text-fill-color:var(--symbol-light)}
+.app[data-symbol] .hero,.app[data-symbol] .votify-hero{
+  border-color:var(--symbol-border);
+  box-shadow:0 18px 65px #0008,0 0 30px var(--symbol-glow),inset 0 1px #ffffff18;
+}
+.app[data-symbol] .hero-rule{background:linear-gradient(90deg,var(--symbol-color),var(--symbol-light),transparent)}
+.app[data-symbol] .eyebrow,.app[data-symbol] .panel h3,.app[data-symbol] .competition-picker label,
+.app[data-symbol] .panel label,.app[data-symbol] .status-line strong{color:var(--symbol-light)}
+.app[data-symbol] .panel,.app[data-symbol] .toast,.app[data-symbol] .voter-name-card,
+.app[data-symbol] .public-live-draw,.app[data-symbol] .lucky-draw-panel{
+  border-color:var(--symbol-border);
+  box-shadow:0 14px 42px #0005,0 0 22px var(--symbol-glow),inset 0 1px #ffffff12;
+}
+.app[data-symbol] .panel h2 svg,.app[data-symbol] .stats svg{color:var(--symbol-light);filter:drop-shadow(0 0 7px var(--symbol-glow))}
+.app[data-symbol] .primary,.app[data-symbol] .vote-again,.app[data-symbol] .hero-vote-button{
+  background:linear-gradient(110deg,var(--symbol-color),var(--symbol-light));
+  border-color:color-mix(in srgb,var(--symbol-light) 72%,white);
+  box-shadow:0 5px 18px var(--symbol-glow);
+}
+.app[data-symbol] .secondary{border-color:var(--symbol-border);box-shadow:inset 0 1px #ffffff0a}
+.app[data-symbol] .top-nav,.app[data-symbol] nav{border-color:var(--symbol-border)}
+.app[data-symbol] .top-nav button.active,.app[data-symbol] nav button.active,
+.app[data-symbol] .admin-section-switch button.active{
+  background:linear-gradient(110deg,var(--symbol-color),color-mix(in srgb,var(--symbol-color) 58%,#17244d));
+  box-shadow:0 4px 18px var(--symbol-glow);
+}
+.app[data-symbol] input:focus,.app[data-symbol] select:focus,.app[data-symbol] textarea:focus{
+  border-color:var(--symbol-color);box-shadow:0 0 0 3px var(--symbol-glow);
+}
+.app[data-symbol] .participant,.app[data-symbol] .feature-card,.app[data-symbol] .admin-person,
+.app[data-symbol] .voter-session,.app[data-symbol] .email-login{
+  border-color:var(--symbol-border);
+  box-shadow:inset 0 1px #ffffff0c,0 0 18px color-mix(in srgb,var(--symbol-color) 9%,transparent);
+}
+.app[data-symbol] .participant:before{background:linear-gradient(var(--symbol-color),var(--symbol-light))}
+.app[data-symbol] .participant-photo-button,.app[data-symbol] .participant img{border-color:var(--symbol-color)}
+.app[data-symbol] .avatar,.app[data-symbol] .success-icon{background:linear-gradient(135deg,var(--symbol-color),color-mix(in srgb,var(--symbol-color) 45%,#101b42));border-color:var(--symbol-light)}
+.app[data-symbol] .result{border-color:var(--symbol-border)}
+.app[data-symbol] .result span,.app[data-symbol] .votify-symbol-icon{color:var(--symbol-light);text-shadow:0 0 14px var(--symbol-color)}
+.app[data-symbol] .votify-symbol-badge{border-color:var(--symbol-color);background:var(--symbol-soft);box-shadow:0 0 22px var(--symbol-glow)}
+.app[data-symbol] .votify-symbol-badge strong{color:var(--symbol-light)}
+.app[data-symbol] .public-live-pill{border-color:var(--symbol-color);color:var(--symbol-light);background:var(--symbol-soft)}
+.app[data-symbol] .public-live-status{border:1px solid var(--symbol-border);background:var(--symbol-soft);color:var(--symbol-light)}
+.app[data-symbol] .lucky-countdown-stage{border-color:var(--symbol-color);box-shadow:0 0 25px var(--symbol-glow),0 20px 55px #0009}
+.app[data-symbol] .lucky-stage-kicker,.app[data-symbol] .lucky-count-number{ text-shadow:0 0 18px var(--symbol-color),0 0 38px var(--symbol-glow)}
+.app[data-symbol] .lucky-stage-pulse i{background:var(--symbol-light);box-shadow:0 0 15px var(--symbol-color)}
+.app[data-symbol] .public-race-video-frame{border-color:var(--symbol-color);box-shadow:0 0 28px var(--symbol-glow)}
+.app[data-symbol] footer span{color:var(--symbol-light)}
+@media(prefers-reduced-motion:reduce){.app[data-symbol]::before{display:none}}
