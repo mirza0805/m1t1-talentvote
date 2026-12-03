@@ -2674,9 +2674,10 @@ export default function App() {
                     className="public-race-video"
                     src={VOTIFY_SYMBOL_VIDEO_URLS[liveDraw.winners?.[0]?.symbol_code] || DEFAULT_LUCKY_VIDEO_URL}
                     autoPlay
-                    muted
+                    controls
                     playsInline
                     preload="auto"
+                    aria-label="Video cabutan bertuah dengan audio"
                     onTimeUpdate={e => {
                       const duration = e.currentTarget.duration
                       if (Number.isFinite(duration) && duration > 0 && e.currentTarget.currentTime >= Math.min(9, duration - 0.2)) {
