@@ -1771,3 +1771,15 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{
 .app[data-symbol="red-triangle"] .competition-picker label{
   color:#ff9aaa!important;
 }
+
+
+/* HERO WORDMARK CONTRAST FIX */
+.app .hero-brand-lockup span{
+  color:#ffffff!important;
+  -webkit-text-fill-color:#ffffff!important;
+  background:none!important;
+  background-image:none!important;
+  text-shadow:0 3px 0 #30206f,0 0 18px rgba(255,255,255,.22)!important;
+  opacity:1!important;
+  filter:none!important;
+}
