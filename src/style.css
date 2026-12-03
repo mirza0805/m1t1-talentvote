@@ -1711,3 +1711,63 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
 }
+
+
+/* READABILITY PASS — strengthen all secondary/dim text */
+:root,.app{
+  --vf-muted:#d0d4df!important;
+}
+.app p,.app small,.app label,.app li,
+.app .person small,.app .admin-person small,
+.app .upload-hint,.app .image-preview small,
+.app .home-tagline,.app .hero-description,
+.app .feature-card p,.app .panel>p,
+.app .voter-session p,.app .email-login p,
+.app footer,.app .symbol-line-heading small{
+  color:#d0d4df!important;
+}
+.app input::placeholder,.app textarea::placeholder{
+  color:#aeb6c6!important;opacity:1!important;
+}
+.app nav button:not(.active),.app .top-nav button:not(.active){
+  color:#d1d5df!important;
+}
+.app .result,.app .result small{color:#e1e4eb!important}
+.app .competition-context-banner small,
+.app .lucky-competition-lock span{color:#f0eaff!important}
+.app .panel h3,.app .panel label,.app .competition-picker label{
+  color:var(--vf-accent)!important;
+  text-shadow:0 0 10px var(--vf-glow);
+}
+.app .primary,.app button.primary,.app .hero-vote-button,
+.app .vote-again{
+  color:#080a10!important;
+  text-shadow:none!important;
+  font-weight:950!important;
+}
+.app .secondary,.app .danger{color:#f5f6fb!important}
+.app[data-symbol="lime-sphere"] .panel h3,
+.app[data-symbol="lime-sphere"] .panel label,
+.app[data-symbol="lime-sphere"] .competition-picker label{
+  color:#caff76!important;
+}
+.app[data-symbol="cyan-cube"] .panel h3,
+.app[data-symbol="cyan-cube"] .panel label,
+.app[data-symbol="cyan-cube"] .competition-picker label{
+  color:#8cf3ff!important;
+}
+.app[data-symbol="orange-hexagon"] .panel h3,
+.app[data-symbol="orange-hexagon"] .panel label,
+.app[data-symbol="orange-hexagon"] .competition-picker label{
+  color:#ffc17e!important;
+}
+.app[data-symbol="purple-star"] .panel h3,
+.app[data-symbol="purple-star"] .panel label,
+.app[data-symbol="purple-star"] .competition-picker label{
+  color:#d4b4ff!important;
+}
+.app[data-symbol="red-triangle"] .panel h3,
+.app[data-symbol="red-triangle"] .panel label,
+.app[data-symbol="red-triangle"] .competition-picker label{
+  color:#ff9aaa!important;
+}
