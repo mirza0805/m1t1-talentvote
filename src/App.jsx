@@ -2425,12 +2425,13 @@ export default function App() {
           <div className="home-landing">
             <section className="votify-hero">
               <div className="hero-copy">
+                <div className="hero-kicker"><i></i> ONE PLATFORM • EVERY COMPETITION</div>
                 <div className="hero-brand-lockup">
                   <img src="/votify-logo.svg" alt="" />
                   <span>Votify</span>
                 </div>
-                <h2><span>Vote.</span> Support. <span>Celebrate Talent!</span></h2>
-                <p className="hero-description">The ultimate talent show voting platform<br className="desktop-break" /> for M1T1 and beyond!</p>
+                <h2><span>Vote.</span> Support. <span>Celebrate!</span></h2>
+                <p className="hero-description">Every competition gets its own voting arena.<br className="desktop-break" /> Choose your event. Make your vote count.</p>
                 <button className="hero-vote-button" onClick={() => setTab('choose')}>Vote Now <span>➜</span></button>
               </div>
               <div className="hero-stage-art" aria-hidden="true">
@@ -2465,6 +2466,10 @@ export default function App() {
                 <div className="feature-icon favourite">🏆</div>
                 <div><h3>Support Your<br />Favourite Talent!</h3></div>
               </article>
+              <article className="feature-card competition-isolation-feature">
+                <div className="feature-icon">◎</div>
+                <div><h3>Separate Events</h3><p>Each competition has its own voters and Lucky Draw.</p></div>
+              </article>
             </section>
             <div className="home-tagline"><span></span> Votify — Because Talent Deserves Your Voice! <span></span></div>
             <div className="home-wave" aria-hidden="true"><i></i><b></b></div>
@@ -2477,6 +2482,7 @@ export default function App() {
           <section className="panel competition-picker">
             <label htmlFor="competition-select">SELECT COMPETITION</label>
             <select id="competition-select" value={selected}
+              disabled={luckyDrawing || !!luckyPendingResult}
               onChange={e => setSelected(e.target.value)}>
               {competitions.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
             </select>
@@ -2521,6 +2527,11 @@ export default function App() {
 
         {tab === 'vote' && (
           <section className="panel">
+            <div className="competition-context-banner">
+              <span className="context-icon">🏁</span>
+              <div><small>YOU ARE VOTING IN</small><strong>{competition?.name || 'No competition selected'}</strong><span>Undian ini hanya dikira untuk pertandingan ini.</span></div>
+              <span className={competition?.status === 'open' ? 'context-status is-open' : 'context-status'}>{competition?.status === 'open' ? 'LIVE' : 'CLOSED'}</span>
+            </div>
             <h2><Vote /> Choose Your Favourite</h2>
             {!competition && <p>Create a competition first.</p>}
             {competition && competition.status !== 'open' && <p className="closed-note">Voting is currently not open.</p>}
@@ -2602,6 +2613,10 @@ export default function App() {
 
         {tab === 'results' && isAdmin && (
           <section className="panel">
+            <div className="competition-context-banner">
+              <span className="context-icon">📊</span>
+              <div><small>OFFICIAL RESULTS FOR</small><strong>{competition?.name || 'No competition selected'}</strong><span>Keputusan ini tidak digabungkan dengan pertandingan lain.</span></div>
+            </div>
             <h2><Trophy /> Final Results</h2>
             <p>Private organizer view. Only authorized admins can access official results.</p>
             {[...participants].sort((a, b) => (totals[b.id] || 0) - (totals[a.id] || 0))
@@ -2861,6 +2876,7 @@ export default function App() {
                         <div className="lucky-draw-icon">🎁</div>
                         <div><h3 id="lucky-draw-title">Votify Lucky Draw</h3><p>Cabutan hanya untuk pengundi unik pertandingan ini.</p></div>
                       </div>
+                      <div className="lucky-competition-lock"><span>🔒 CABUTAN KHAS UNTUK</span><strong>{competition?.name || 'Tiada pertandingan dipilih'}</strong><small>Pengundi daripada pertandingan lain tidak akan dimasukkan.</small></div>
                       <div className="lucky-draw-stats">
                         <div><strong>{luckyOverview?.eligible_count ?? '—'}</strong><small>Pengundi layak</small></div>
                         <div><strong>{luckyOverview?.previous_winner_count ?? 0}</strong><small>Pemenang terdahulu</small></div>
