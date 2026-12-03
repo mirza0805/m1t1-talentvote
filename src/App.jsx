@@ -2482,6 +2482,7 @@ export default function App() {
           <section className="panel competition-picker">
             <label htmlFor="competition-select">SELECT COMPETITION</label>
             <select id="competition-select" value={selected}
+              disabled={luckyDrawing || !!luckyPendingResult}
               onChange={e => setSelected(e.target.value)}>
               {competitions.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
             </select>
