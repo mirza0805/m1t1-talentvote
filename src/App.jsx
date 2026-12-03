@@ -53,11 +53,11 @@ function getDeviceKey() {
 }
 
 const VOTIFY_SYMBOLS = [
-  { code: 'red-triangle', name: 'Red Triangle', shape: '▲', color: '#ef4444', light: '#fca5a5', videoUrl: '' },
-  { code: 'cyan-cube', name: 'Cyan Cube', shape: '◆', color: '#06b6d4', light: '#a5f3fc', videoUrl: '' },
-  { code: 'lime-sphere', name: 'Lime Sphere', shape: '●', color: '#84cc16', light: '#d9f99d', videoUrl: '' },
-  { code: 'purple-star', name: 'Purple Star', shape: '★', color: '#a855f7', light: '#e9d5ff', videoUrl: '' },
-  { code: 'orange-hexagon', name: 'Orange Hexagon', shape: '⬢', color: '#f97316', light: '#fed7aa', videoUrl: '' }
+  { code: 'red-triangle', name: 'Red Triangle', shape: '▲', color: '#FF304F', light: '#FF9AAA', videoUrl: '' },
+  { code: 'cyan-cube', name: 'Cyan Cube', shape: '◆', color: '#27DFFF', light: '#A8F3FF', videoUrl: '' },
+  { code: 'lime-sphere', name: 'Lime Sphere', shape: '●', color: '#B6FF35', light: '#E0FF9B', videoUrl: '' },
+  { code: 'purple-star', name: 'Purple Star', shape: '★', color: '#A970FF', light: '#D9BCFF', videoUrl: '' },
+  { code: 'orange-hexagon', name: 'Orange Hexagon', shape: '⬡', color: '#FF982E', light: '#FFD0A0', videoUrl: '' }
 ]
 const VOTIFY_SYMBOL_VIDEO_URLS = {
   'red-triangle': 'https://vhqpynrmqmmuykeyrcch.supabase.co/storage/v1/object/public/lucky-draw-videos/nov/47309.mp4',
@@ -2446,6 +2446,18 @@ export default function App() {
                 <div className="stage-platform platform-two"></div>
                 <div className="stage-platform platform-three"></div>
                 <div className="support-plaque">Show Your Support!</div>
+              </div>
+            </section>
+
+            <section className="votify-symbol-line" aria-label="Five Votify symbol identities">
+              <div className="symbol-line-heading"><span>THE VOTIFY FIVE</span><small>ONE PLATFORM • FIVE IDENTITIES</small></div>
+              <div className="symbol-line-grid">
+                {VOTIFY_SYMBOLS.map(symbol => (
+                  <div className="symbol-line-item" key={symbol.code} data-symbol-code={symbol.code} style={{ '--symbol-color': symbol.color, '--symbol-light': symbol.light }}>
+                    <span className="symbol-line-shape" aria-hidden="true">{symbol.shape}</span>
+                    <strong>{symbol.name}</strong>
+                  </div>
+                ))}
               </div>
             </section>
 
