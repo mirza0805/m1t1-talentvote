@@ -2105,3 +2105,8 @@ main{max-width:1120px!important}
 .app .vote-confirm-voter span{color:#81749f;font-size:9px;font-weight:900;letter-spacing:1px}
 .app .vote-confirm-voter strong{color:#292d48;font-size:14px}
 .app .vote-confirm-voter small{color:#7b8298;font-size:10px;line-height:1.45}
+
+
+/* Clear reminder for first-time voter name registration */
+.voter-name-reminder{margin:12px 0;padding:12px 14px;border:1px solid #ffca5266;border-left:4px solid #ffca52;border-radius:10px;background:#332811;color:#ffe7ad;font-size:11px;line-height:1.65}
+.voter-name-reminder strong{color:#ffd15b}
