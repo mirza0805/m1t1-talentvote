@@ -113,6 +113,7 @@ export default function App() {
   const [loading, setLoading] = useState(false)
   const [message, setMessage] = useState('')
   const [voteReceipt, setVoteReceipt] = useState(false)
+  const [pendingVoteParticipant, setPendingVoteParticipant] = useState(null)
   const [voteAgainStep, setVoteAgainStep] = useState(0)
   const [enlargedPhoto, setEnlargedPhoto] = useState(null)
   const [showMuslimPrompt, setShowMuslimPrompt] = useState(false)
@@ -2143,14 +2144,19 @@ export default function App() {
     notify('Competition deleted')
   }
 
-  async function castVote(participantId) {
+  function requestVote(participantId) {
     if (!user) return notify('Please sign in with your email before voting.')
     if (!voterProfileSaved) return notify('Sila simpan nama penuh sebelum mengundi.')
-    if (!selected || competition?.status !== 'open') {
-      return notify('Voting is not open right now.')
-    }
-    const confirmed = window.confirm('Confirm your vote? Once submitted, your vote cannot be cancelled or changed.')
-    if (!confirmed) return
+    if (!selected || competition?.status !== 'open') return notify('Voting is not open right now.')
+    if (hasVoted) return notify('This device has already voted in this competition.')
+    const participant = participants.find(item => item.id === participantId)
+    if (!participant) return notify('Participant could not be found. Please refresh and try again.')
+    setPendingVoteParticipant(participant)
+  }
+
+  async function castVote(participantId) {
+    if (!participantId || loading) return
+    setPendingVoteParticipant(null)
     setLoading(true)
     const { data, error } = await supabase.rpc('cast_vote', {
       p_competition_id: selected,
@@ -2582,27 +2588,14 @@ export default function App() {
             )}
 
             {voteReceipt && (
-              <div className="thankyou">
-                <div className="success-icon"><CheckCircle size={27} /></div>
-                <div className="celebration-sparkles" aria-hidden="true"><span>✦</span><span>✧</span><span>✦</span><span>✧</span></div>
-                <h3>THANK YOU FOR VOTING!</h3>
-                <p>Your vote has been recorded. It cannot be cancelled or changed.</p>
-                <button className="vote-again" onClick={handleVoteAgain}>
-                  {voteAgainStep >= 12 ? 'VOTE AGAIN 😂' : 'VOTE AGAIN'}
-                </button>
-                {voteAgainStep > 0 && (
-                  <p className="joke" key={voteAgainStep}>
-                    {voteAgainStep <= 12 ? voteAgainJokes[voteAgainStep - 1] : extendedVoteJokes[voteAgainStep - 13]}
-                  </p>
-                )}
-                {voteAgainStep >= 12 && !muslimPromptSeen && (
-                  <button className="dhikrmath-link" type="button" onClick={() => {
-                    setMuslimPromptSeen(true)
-                    setShowMuslimPrompt(true)
-                  }}>
-                    STRESS? CLICK HERE ↗
-                  </button>
-                )}
+              <div className="thankyou vote-success-card" role="status" aria-live="polite">
+                <div className="vote-success-icon"><CheckCircle size={30} /></div>
+                <div className="vote-success-copy">
+                  <span className="vote-success-kicker">VOTIFY • VOTE CONFIRMED</span>
+                  <h3>Thank you for your support!</h3>
+                  <p>Your vote has been securely recorded for <strong>{competition?.name}</strong>.</p>
+                  <div className="vote-lock-note"><Lock size={14} /> This device has used its vote for this competition.</div>
+                </div>
               </div>
             )}
 
@@ -2617,7 +2610,7 @@ export default function App() {
                 <div className="person"><strong>{p.name}</strong><small>CONTESTANT #{index + 1}</small></div>
                 <button className="primary vote-button"
                   disabled={loading || competition?.status !== 'open' || !user || !voterProfileSaved || hasVoted}
-                  onClick={() => castVote(p.id)}>VOTE</button>
+                  onClick={() => requestVote(p.id)}>{loading ? 'PLEASE WAIT…' : 'VOTE'}</button>
               </div>
             ))}
           </section>
@@ -2998,6 +2991,30 @@ export default function App() {
           </section>
         )}
       </main>
+      {pendingVoteParticipant && (
+        <div className="vote-confirm-backdrop" role="presentation" onClick={() => !loading && setPendingVoteParticipant(null)}>
+          <section className="vote-confirm-modal" role="dialog" aria-modal="true" aria-labelledby="vote-confirm-title" onClick={e => e.stopPropagation()}>
+            <button className="vote-confirm-close" type="button" aria-label="Close confirmation" disabled={loading} onClick={() => setPendingVoteParticipant(null)}>×</button>
+            <div className="vote-confirm-emblem"><Vote size={25} /></div>
+            <span className="vote-confirm-kicker">FINAL CONFIRMATION</span>
+            <h2 id="vote-confirm-title">Confirm your vote</h2>
+            <p className="vote-confirm-intro">You are about to support this contestant:</p>
+            <div className="vote-confirm-contestant">
+              {pendingVoteParticipant.image_url
+                ? <img src={getDisplayImageUrl(pendingVoteParticipant.image_url)} alt="" />
+                : <div className="vote-confirm-avatar">{pendingVoteParticipant.name?.charAt(0)?.toUpperCase()}</div>}
+              <div><strong>{pendingVoteParticipant.name}</strong><small>{competition?.name}</small></div>
+            </div>
+            <div className="vote-confirm-warning"><Lock size={16} /><span><strong>One device. One vote.</strong>Your vote cannot be changed after submission.</span></div>
+            <div className="vote-confirm-actions">
+              <button type="button" className="secondary" disabled={loading} onClick={() => setPendingVoteParticipant(null)}>GO BACK</button>
+              <button type="button" className="primary" disabled={loading} onClick={() => castVote(pendingVoteParticipant.id)}>
+                {loading ? 'SUBMITTING…' : 'CONFIRM VOTE'}
+              </button>
+            </div>
+          </section>
+        </div>
+      )}
       {showMuslimPrompt && (
         <div className="photo-lightbox muslim-prompt-backdrop" role="dialog" aria-modal="true" aria-labelledby="muslim-prompt-title" onClick={() => setShowMuslimPrompt(false)}>
           <div className="muslim-prompt" onClick={e => e.stopPropagation()}>
