@@ -2736,7 +2736,7 @@ export default function App() {
                     <p>Masukkan nama penuh supaya pemenang Lucky Draw dapat dikenal pasti dan dihubungi oleh organizer.</p>
                     <label htmlFor="voter-full-name">NAMA PENUH</label>
                     <input id="voter-full-name" type="text" autoComplete="name" minLength="3" maxLength="120" placeholder="Seperti nama pada kad pelajar" value={voterFullName} onChange={e => setVoterFullName(e.target.value)} required />
-                    <label className="voter-consent"><input type="checkbox" checked={voterNameConsent} onChange={e => setVoterNameConsent(e.target.checked)} /> Saya bersetuju nama ini digunakan untuk pengesahan pemenang Lucky Draw. Nama hanya dipaparkan kepada organizer jika saya menang.</label>
+                    <label className="voter-consent"><input type="checkbox" checked={voterNameConsent} onChange={e => setVoterNameConsent(e.target.checked)} /> Saya bersetuju nama ini direkodkan bersama undian bagi setiap pertandingan dan boleh dilihat oleh admin untuk tujuan pengurusan pertandingan serta pengesahan Lucky Draw.</label>
                     <button className="primary form-button" disabled={loading || !voterNameConsent}>{loading ? 'MENYIMPAN...' : 'SIMPAN NAMA & TERUSKAN'}</button>
                   </form>
                 )}
