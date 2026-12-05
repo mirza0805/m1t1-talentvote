@@ -2000,3 +2000,100 @@ main{max-width:1120px!important}
   .app .public-race-fullscreen span{display:none}
   .app .public-race-caption{padding:13px!important}
 }
+
+
+/* Votify admin publication control and public results release */
+.app .publication-control-panel{
+  margin-top:22px;padding:clamp(18px,3vw,28px);
+  border:1px solid #e5e7f0;border-radius:22px;
+  background:linear-gradient(145deg,#fff,#f8f7ff);
+  box-shadow:0 14px 38px #26345a10;
+}
+.app .publication-control-heading{display:flex;align-items:center;gap:14px;margin-bottom:20px}
+.app .publication-control-icon{
+  width:48px;height:48px;display:grid;place-items:center;flex:0 0 auto;
+  border-radius:15px;color:#704fe0;background:#f0ebff;
+}
+.app .publication-control-heading h3{margin:0;color:#202747;font-size:20px}
+.app .publication-control-heading p{margin:5px 0 0;color:#78819a;font-size:13px}
+.app .publication-competition-label{
+  display:grid;gap:5px;padding:13px 15px;margin-bottom:14px;
+  border:1px solid #e6e8f1;border-radius:13px;background:#fff;
+}
+.app .publication-competition-label small{color:#8a92a7;font-size:9px;font-weight:900;letter-spacing:1px}
+.app .publication-competition-label strong{color:#283252;font-size:15px}
+.app .publication-control-card{
+  display:flex;align-items:center;justify-content:space-between;gap:18px;
+  padding:18px;margin:12px 0;border:1px solid #e5e7f0;border-radius:17px;background:#fff;
+}
+.app .publication-control-copy{display:grid;gap:7px;min-width:0}
+.app .publication-control-copy strong{color:#273252;font-size:14px}
+.app .publication-control-copy span{color:#737d96;font-size:12px;line-height:1.55}
+.app .publication-state{color:#9a6a26;font-size:9px;font-weight:900;letter-spacing:.7px}
+.app .publication-state.is-published{color:#16845b}
+.app .publication-toggle{
+  min-height:42px;flex:0 0 auto;padding:0 15px;border:1px solid #dcd6f6;
+  border-radius:11px;color:#6546c6;background:#f5f1ff;
+  font-size:10px;font-weight:900;letter-spacing:.5px;cursor:pointer;
+}
+.app .publication-toggle.is-on{border-color:#bcebd4;color:#14734f;background:#effbf5}
+.app .publication-toggle:disabled{opacity:.45;cursor:not-allowed}
+.app .publication-control-note{
+  display:flex;align-items:flex-start;gap:8px;margin:18px 2px 0;
+  color:#7b8499;font-size:11px;line-height:1.6;
+}
+.app .publication-control-note svg{flex:0 0 auto;margin-top:1px}
+.app .publication-video-preview,.app .published-timeline-video{
+  display:grid;gap:11px;margin-top:16px;padding:15px;
+  border:1px solid #e5e7f0;border-radius:16px;background:#fff;
+}
+.app .publication-video-preview video,.app .published-timeline-video video{
+  display:block;width:100%;max-height:460px;aspect-ratio:16/9;
+  border-radius:12px;background:#080b17;object-fit:contain;
+}
+.app .publication-video-preview a,.app .published-timeline-video a{
+  color:#6748d0;font-size:11px;font-weight:900;text-decoration:none;
+}
+.app .published-timeline-video>div{display:grid;gap:4px}
+.app .published-timeline-video>div strong{color:#283252;font-size:13px}
+.app .published-timeline-video>div span{color:#8a92a7;font-size:11px}
+.app .publication-inline-note{padding:15px;border:1px dashed #ded9ee;border-radius:13px;color:#78819a;background:#faf9ff;font-size:13px}
+.app .publication-locked{text-align:center;max-width:680px;margin:28px auto}
+.app .publication-locked-icon{width:60px;height:60px;margin:0 auto 14px;display:grid;place-items:center;border-radius:18px;color:#7756d7;background:#f2efff}
+.app .publication-locked h2{color:#26304f}
+.app .publication-locked p{max-width:460px;margin:0 auto;color:#78819a;line-height:1.65}
+@media(max-width:620px){
+  .app .publication-control-card{align-items:stretch;flex-direction:column;padding:15px}
+  .app .publication-toggle{width:100%}
+  .app .publication-control-heading h3{font-size:17px}
+}
+
+/* More consistent organizer workspace */
+.app .admin-section-switch{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;
+  margin:18px 0 24px;padding:7px;border:1px solid #e5e7f0;
+  border-radius:16px;background:#f6f7fb;
+}
+.app .admin-section-switch button{
+  min-height:44px;padding:9px 10px;border-radius:11px;
+  color:#68728c;background:transparent;font-size:10px;font-weight:900;
+  letter-spacing:.35px;line-height:1.35;
+}
+.app .admin-section-switch button.active{
+  color:#fff;background:linear-gradient(115deg,#6846df,#9874ff);
+  box-shadow:0 6px 16px #7756e533;
+}
+.app .admin-email{color:#78819a;font-size:12px}
+.app .edit-competition{
+  border-color:#e5e7f0!important;background:#fafaff!important;
+  box-shadow:0 8px 24px #26345a09;
+}
+.app .edit-title{color:#6248bd!important}
+.app .admin-person{
+  border-color:#e5e7f0!important;background:#fff!important;
+  border-radius:14px!important;
+}
+@media(max-width:600px){
+  .app .admin-section-switch{grid-template-columns:1fr}
+  .app .admin-section-switch button{min-height:40px}
+}
