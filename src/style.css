@@ -1741,3 +1741,119 @@ main{max-width:1120px!important}
 @media(prefers-reduced-motion:reduce){
   .app .vote-again,.app .feature-card,.app .hero-vote-button{transition:none!important}
 }
+
+
+/* PERSONAL VOTIFY THEMES — automatically follows each signed-in voter's assigned symbol */
+.app[data-symbol]{
+  --theme-main:var(--symbol-color,#8b6cff);
+  --theme-soft:color-mix(in srgb,var(--symbol-color,#8b6cff) 13%,white);
+  --theme-mid:color-mix(in srgb,var(--symbol-color,#8b6cff) 30%,white);
+  --theme-ink:color-mix(in srgb,var(--symbol-color,#8b6cff) 68%,#17213b);
+  --theme-glow:color-mix(in srgb,var(--symbol-color,#8b6cff) 24%,transparent);
+}
+.app[data-symbol="red-triangle"]{
+  --theme-main:#ff304f;--theme-soft:#fff0f2;--theme-mid:#ffd0d7;--theme-ink:#a91c35;
+}
+.app[data-symbol="cyan-cube"]{
+  --theme-main:#08bcd8;--theme-soft:#e9fbff;--theme-mid:#b7f2fb;--theme-ink:#087d91;
+}
+.app[data-symbol="lime-sphere"]{
+  --theme-main:#78bd19;--theme-soft:#f4fbe8;--theme-mid:#d9efb4;--theme-ink:#456e0d;
+}
+.app[data-symbol="purple-star"]{
+  --theme-main:#8955e8;--theme-soft:#f4efff;--theme-mid:#d9c8ff;--theme-ink:#5831a7;
+}
+.app[data-symbol="orange-hexagon"]{
+  --theme-main:#ed861d;--theme-soft:#fff5e9;--theme-mid:#ffdbb5;--theme-ink:#a6530d;
+}
+.app[data-symbol] .site-header{
+  border-color:var(--theme-mid)!important;
+  box-shadow:0 10px 35px var(--theme-glow)!important;
+}
+.app[data-symbol] .top-nav button.active,
+.app[data-symbol] .hero-vote-button,
+.app[data-symbol] .vote-again{
+  background:linear-gradient(110deg,var(--theme-main),color-mix(in srgb,var(--theme-main) 68%,#fff))!important;
+  box-shadow:0 7px 20px var(--theme-glow)!important;
+}
+.app[data-symbol] .votify-hero{
+  border-color:var(--theme-mid)!important;
+  background:
+    radial-gradient(ellipse at 88% 15%,var(--theme-soft),transparent 44%),
+    linear-gradient(120deg,#fff 0%,color-mix(in srgb,var(--theme-soft) 72%,white) 100%)!important;
+}
+.app[data-symbol] .hero-kicker{
+  color:var(--theme-ink)!important;border-color:var(--theme-mid)!important;background:var(--theme-soft)!important;
+}
+.app[data-symbol] .hero-kicker i{background:var(--theme-main)!important}
+.app[data-symbol] .votify-hero h2 span:first-child,
+.app[data-symbol] .hero-brand-lockup span{
+  color:var(--theme-main)!important;-webkit-text-fill-color:var(--theme-main)!important;
+}
+.app[data-symbol] .votify-hero h2 span:last-child{
+  color:var(--theme-ink)!important;-webkit-text-fill-color:var(--theme-ink)!important;
+}
+.app[data-symbol] .hero-rule{
+  background:linear-gradient(90deg,var(--theme-main),var(--theme-mid),transparent)!important;
+}
+.app[data-symbol] .votify-symbol-badge{
+  border-color:var(--theme-mid)!important;background:var(--theme-soft)!important;color:var(--theme-ink)!important;
+}
+.app[data-symbol] .votify-symbol-icon{color:var(--theme-main)!important;text-shadow:0 0 16px var(--theme-glow)}
+.app[data-symbol] .votify-symbol-line{border-color:var(--theme-mid)!important}
+.app[data-symbol] .symbol-line-heading span{color:var(--theme-ink)!important}
+.app[data-symbol] .symbol-line-item{
+  border-color:var(--theme-mid)!important;background:var(--theme-soft)!important;
+}
+.app[data-symbol] .symbol-line-item .symbol-line-shape{color:var(--theme-main)!important}
+.app[data-symbol] .feature-card{
+  border-color:var(--theme-mid)!important;
+}
+.app[data-symbol] .feature-card:after{background:var(--theme-glow)!important}
+.app[data-symbol] .feature-card h3,
+.app[data-symbol] .panel h2 svg{color:var(--theme-ink)!important}
+.app[data-symbol] .panel,
+.app[data-symbol] .competition-picker,
+.app[data-symbol] .choose-competition-panel{
+  border-color:var(--theme-mid)!important;
+  box-shadow:0 12px 34px var(--theme-glow)!important;
+}
+.app[data-symbol] .panel h3,
+.app[data-symbol] .panel label,
+.app[data-symbol] .competition-picker label{color:var(--theme-ink)!important}
+.app[data-symbol] .panel input:focus,
+.app[data-symbol] .panel select:focus,
+.app[data-symbol] .panel textarea:focus{
+  border-color:var(--theme-main)!important;box-shadow:0 0 0 3px var(--theme-glow)!important;
+}
+.app[data-symbol] .participant{
+  border-color:var(--theme-mid)!important;
+  box-shadow:0 8px 24px var(--theme-glow)!important;
+}
+.app[data-symbol] .participant:before{background:linear-gradient(180deg,var(--theme-main),var(--theme-mid))!important}
+.app[data-symbol] .participant:hover{border-color:var(--theme-main)!important;box-shadow:0 12px 30px var(--theme-glow)!important}
+.app[data-symbol] .participant-photo-button{border-color:var(--theme-main)!important;box-shadow:0 0 15px var(--theme-glow)!important}
+.app[data-symbol] .avatar{background:linear-gradient(135deg,var(--theme-main),var(--theme-ink))!important;border-color:var(--theme-main)!important}
+.app[data-symbol] .vote-button,
+.app[data-symbol] .primary{
+  background:linear-gradient(110deg,var(--theme-main),color-mix(in srgb,var(--theme-main) 65%,white))!important;
+  border-color:var(--theme-mid)!important;
+  box-shadow:0 6px 18px var(--theme-glow)!important;
+}
+.app[data-symbol] .secondary{border-color:var(--theme-mid)!important;color:var(--theme-ink)!important;background:var(--theme-soft)!important}
+.app[data-symbol] .result span{color:var(--theme-ink)!important}
+.app[data-symbol] .vote-confirm-modal{
+  border-color:var(--theme-mid)!important;
+  background:radial-gradient(ellipse at 50% -15%,var(--theme-soft),transparent 58%),linear-gradient(155deg,#fff,#fbfaff 72%)!important;
+}
+.app[data-symbol] .vote-confirm-emblem{color:var(--theme-main)!important;border-color:var(--theme-mid)!important;background:var(--theme-soft)!important}
+.app[data-symbol] .vote-confirm-kicker{color:var(--theme-ink)!important}
+.app[data-symbol] .vote-confirm-warning{border-color:var(--theme-mid)!important;background:var(--theme-soft)!important}
+.app[data-symbol] .vote-confirm-warning strong{color:var(--theme-ink)!important}
+.app[data-symbol] .vote-confirm-actions .primary{background:linear-gradient(110deg,var(--theme-main),color-mix(in srgb,var(--theme-main) 65%,white))!important}
+.app[data-symbol] .vote-again-panel{border-color:var(--theme-mid)!important;background:linear-gradient(110deg,#fff,var(--theme-soft))!important}
+.app[data-symbol] .vote-again-copy strong{color:var(--theme-ink)!important}
+.app[data-symbol] footer span{color:var(--theme-main)!important}
+@media(prefers-reduced-motion:reduce){
+  .app[data-symbol] *{transition:none!important}
+}
