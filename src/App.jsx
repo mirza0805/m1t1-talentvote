@@ -358,6 +358,31 @@ export default function App() {
     return () => { active = false }
   }, [selected, isAdmin])
 
+
+  useEffect(() => {
+    if (isAdmin || !selected || tab !== 'results') return
+    let active = true
+    const refreshPublicPublication = async () => {
+      const { data, error } = await supabase
+        .from('competition_publications')
+        .select('competition_id,show_results,show_video,video_url,video_path,updated_at')
+        .eq('competition_id', selected)
+        .maybeSingle()
+      if (!active || error) return
+      const settings = data || { competition_id: selected, show_results: false, show_video: false, video_url: null, video_path: null }
+      setPublication(settings)
+      if (settings.show_results) {
+        const { data: rows } = await supabase.rpc('get_public_competition_results', { p_competition_id: selected })
+        if (active) setPublicResults(rows || [])
+      } else {
+        setPublicResults([])
+      }
+    }
+    refreshPublicPublication()
+    const timer = window.setInterval(refreshPublicPublication, 10000)
+    return () => { active = false; window.clearInterval(timer) }
+  }, [selected, isAdmin, tab])
+
   useEffect(() => {
     if (!liveCompetitionId && competitions.length) setLiveCompetitionId(competitions[0].id)
   }, [competitions, liveCompetitionId])
@@ -2742,14 +2767,16 @@ export default function App() {
             </div>
             <h2><Trophy /> Final Results</h2>
             <p>{isAdmin ? 'Private organizer view. You control when these results are released to the public.' : 'Official results published by the organizer.'}</p>
-            {(isAdmin
-              ? [...participants].sort((a, b) => (totals[b.id] || 0) - (totals[a.id] || 0)).map(p => ({ id: p.id, name: p.name, total_votes: totals[p.id] || 0 }))
-              : publicResults.map(p => ({ id: p.participant_id, name: p.participant_name, total_votes: Number(p.total_votes || 0) }))
-            ).map((p, index) => (
-              <div className="result" key={p.id}>
-                <strong>#{index + 1} {p.name}</strong><span>{p.total_votes} votes</span>
-              </div>
-            ))}
+            {(isAdmin || publication?.show_results) ? (
+              (isAdmin
+                ? [...participants].sort((a, b) => (totals[b.id] || 0) - (totals[a.id] || 0)).map(p => ({ id: p.id, name: p.name, total_votes: totals[p.id] || 0 }))
+                : publicResults.map(p => ({ id: p.participant_id, name: p.participant_name, total_votes: Number(p.total_votes || 0) }))
+              ).map((p, index) => (
+                <div className="result" key={p.id}>
+                  <strong>#{index + 1} {p.name}</strong><span>{p.total_votes} votes</span>
+                </div>
+              ))
+            ) : <p className="publication-inline-note">The organizer has not published the official vote totals yet.</p>}
             {isAdmin && <button className="primary" onClick={loadData}><RefreshCw size={14} /> REFRESH</button>}
             {!isAdmin && publication?.show_video && publication?.video_url && (
               <div className="published-timeline-video">
