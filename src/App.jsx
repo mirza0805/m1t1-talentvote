@@ -2588,6 +2588,7 @@ export default function App() {
             )}
 
             {voteReceipt && (
+              <>
               <div className="thankyou vote-success-card" role="status" aria-live="polite">
                 <div className="vote-success-icon"><CheckCircle size={30} /></div>
                 <div className="vote-success-copy">
@@ -2610,6 +2611,7 @@ export default function App() {
                   {voteAgainStep === 0 ? 'VOTE AGAIN?' : 'TRY AGAIN 😆'}
                 </button>
               </div>
+              </>
             )}
 
             {participants.map((p, index) => (
