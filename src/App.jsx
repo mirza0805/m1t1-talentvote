@@ -2330,6 +2330,17 @@ export default function App() {
     setHasVoted(true)
     setVoteReceipt(true)
     setVoteAgainStep(0)
+
+    // Sync this confirmed vote to Google Sheets in the background.
+    // A Sheets outage must never undo or block the vote already saved in Supabase.
+    supabase.functions.invoke('votify-sheets-sync', {
+      body: { competition_id: selected, participant_id: participantId }
+    }).then(({ error: syncError }) => {
+      if (syncError) console.warn('Google Sheets sync pending:', syncError.message)
+    }).catch(syncError => {
+      console.warn('Google Sheets sync pending:', syncError)
+    })
+
     // Avoid an extra participants + totals read for every successful vote.
     // Results are refreshed when the Results tab is opened or its timer runs.
   }
