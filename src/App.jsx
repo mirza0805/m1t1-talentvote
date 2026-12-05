@@ -2597,6 +2597,19 @@ export default function App() {
                   <div className="vote-lock-note"><Lock size={14} /> This device has used its vote for this competition.</div>
                 </div>
               </div>
+              <div className="vote-again-panel">
+                <div className="vote-again-copy">
+                  <strong>Already voted? 😄</strong>
+                  <span>{voteAgainStep === 0
+                    ? 'You can only vote once in this competition — but you can still have a little fun.'
+                    : voteAgainStep <= voteAgainJokes.length
+                      ? voteAgainJokes[voteAgainStep - 1]
+                      : extendedVoteJokes[Math.min(voteAgainStep - voteAgainJokes.length - 1, extendedVoteJokes.length - 1)]}</span>
+                </div>
+                <button type="button" className="vote-again" onClick={handleVoteAgain}>
+                  {voteAgainStep === 0 ? 'VOTE AGAIN?' : 'TRY AGAIN 😆'}
+                </button>
+              </div>
             )}
 
             {participants.map((p, index) => (
