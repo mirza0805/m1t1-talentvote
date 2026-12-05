@@ -139,6 +139,7 @@ export default function App() {
   const [voterFullName, setVoterFullName] = useState('')
   const [voterProfileSaved, setVoterProfileSaved] = useState(false)
   const [voterProfileLoading, setVoterProfileLoading] = useState(true)
+  const [voterProfileResolved, setVoterProfileResolved] = useState(false)
   const [voterNameConsent, setVoterNameConsent] = useState(false)
   const [liveCompetitionId, setLiveCompetitionId] = useState('')
   const [liveDraw, setLiveDraw] = useState(null)
@@ -294,7 +295,8 @@ export default function App() {
   useEffect(() => {
     let active = true
     async function loadVoterProfile() {
-      if (!user || isAdmin) { setVoterProfileSaved(false); setVoterProfileLoading(false); return }
+      if (!user || isAdmin) { setVoterProfileSaved(false); setVoterProfileLoading(false); setVoterProfileResolved(false); return }
+      setVoterProfileResolved(false)
       setVoterProfileLoading(true)
       const { data, error } = await supabase.from('voter_profiles').select('full_name,symbol_code').eq('user_id', user.id).maybeSingle()
       if (!active) return
@@ -314,6 +316,7 @@ export default function App() {
         }
       }
       setVoterProfileLoading(false)
+      setVoterProfileResolved(true)
     }
     loadVoterProfile()
     return () => { active = false }
@@ -3224,7 +3227,7 @@ export default function App() {
           </section>
         )}
       </main>
-      {user && !isAdmin && !voterProfileLoading && !voterProfileSaved && !(tab === 'admin' && showAdminLogin) && (
+      {user && !isAdmin && voterProfileResolved && !voterProfileLoading && !voterProfileSaved && !(tab === 'admin' && showAdminLogin) && (
         <div className="voter-registration-backdrop" role="dialog" aria-modal="true" aria-labelledby="voter-registration-title">
           <section className="voter-name-card voter-registration-modal">
             <div className="voter-registration-mark">V</div>
