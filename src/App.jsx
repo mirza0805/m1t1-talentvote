@@ -652,6 +652,9 @@ export default function App() {
     setHasVoted(false)
     setVoteReceipt(false)
     setTab('home')
+    // Return the browser to a fresh anonymous voter session after organizer logout.
+    const { data: anonymousData, error: anonymousError } = await supabase.auth.signInAnonymously()
+    if (!anonymousError && anonymousData?.user) await acceptSessionUser(anonymousData.user)
     notify('You have logged out')
   }
 
