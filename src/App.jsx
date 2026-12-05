@@ -138,7 +138,7 @@ export default function App() {
   const [adminSection, setAdminSection] = useState('management')
   const [voterFullName, setVoterFullName] = useState('')
   const [voterProfileSaved, setVoterProfileSaved] = useState(false)
-  const [voterProfileLoading, setVoterProfileLoading] = useState(false)
+  const [voterProfileLoading, setVoterProfileLoading] = useState(true)
   const [voterNameConsent, setVoterNameConsent] = useState(false)
   const [liveCompetitionId, setLiveCompetitionId] = useState('')
   const [liveDraw, setLiveDraw] = useState(null)
@@ -2734,21 +2734,9 @@ export default function App() {
               </div>
             )}
 
-            {user && !isAdmin && (
+            {user && !isAdmin && voterProfileSaved && (
               <div className="voter-name-card">
-                {voterProfileLoading ? <p>Memuatkan profil pengundi...</p> : voterProfileSaved ? (
-                  <p className="voter-name-saved"><CheckCircle size={16} /> Nama pengundi: <strong>{voterFullName}</strong></p>
-                ) : (
-                  <form onSubmit={saveVoterProfile}>
-                    <h3>SEBELUM MENGUNDI</h3>
-                    <p>Masukkan nama penuh seperti yang tertera pada MyKad. Nama ini akan digunakan untuk rekod undian dan cabutan bertuah.</p>
-                    <div className="voter-name-reminder"><strong>PENTING:</strong> Pastikan ejaan nama tepat dan betul. Nama yang salah mungkin menyukarkan proses pengesahan jika anda terpilih sebagai pemenang. Anda tidak perlu memasukkan nombor MyKad atau memuat naik gambar kad pengenalan.</div>
-                    <label htmlFor="voter-full-name">NAMA PENUH SEPERTI DALAM MYKAD</label>
-                    <input id="voter-full-name" type="text" autoComplete="name" minLength="3" maxLength="120" placeholder="Masukkan nama penuh seperti dalam MyKad" value={voterFullName} onChange={e => setVoterFullName(e.target.value)} required />
-                    <label className="voter-consent"><input type="checkbox" checked={voterNameConsent} onChange={e => setVoterNameConsent(e.target.checked)} /> Saya mengesahkan nama yang dimasukkan adalah betul dan bersetuju nama ini direkodkan bersama undian serta boleh dilihat oleh admin untuk pengurusan pertandingan dan cabutan bertuah.</label>
-                    <button className="primary form-button" disabled={loading || !voterNameConsent}>{loading ? 'MENYIMPAN...' : 'SIMPAN NAMA & TERUSKAN'}</button>
-                  </form>
-                )}
+                <p className="voter-name-saved"><CheckCircle size={16} /> Nama pengundi: <strong>{voterFullName}</strong></p>
               </div>
             )}
 
@@ -3236,6 +3224,25 @@ export default function App() {
           </section>
         )}
       </main>
+      {user && !isAdmin && !voterProfileLoading && !voterProfileSaved && !(tab === 'admin' && showAdminLogin) && (
+        <div className="voter-registration-backdrop" role="dialog" aria-modal="true" aria-labelledby="voter-registration-title">
+          <section className="voter-name-card voter-registration-modal">
+            <div className="voter-registration-mark">V</div>
+            <span className="voter-registration-kicker">WELCOME TO VOTIFY</span>
+            <h2 id="voter-registration-title">Daftar Nama Pengundi</h2>
+            <p>Sebelum meneruskan, sila masukkan nama penuh anda. Nama ini akan digunakan untuk rekod undian dan pengurusan cabutan bertuah.</p>
+            <form onSubmit={saveVoterProfile}>
+              <div className="voter-name-reminder"><strong>PENTING:</strong> Pastikan ejaan nama tepat dan betul seperti pada MyKad. Nama yang salah mungkin menyukarkan pengesahan jika anda terpilih sebagai pemenang. Anda tidak perlu memasukkan nombor MyKad atau memuat naik gambar kad pengenalan.</div>
+              <label htmlFor="voter-full-name">NAMA PENUH SEPERTI DALAM MYKAD</label>
+              <input id="voter-full-name" type="text" autoComplete="name" minLength="3" maxLength="120" placeholder="Masukkan nama penuh anda" value={voterFullName} onChange={e => setVoterFullName(e.target.value)} required autoFocus />
+              <label className="voter-consent"><input type="checkbox" checked={voterNameConsent} onChange={e => setVoterNameConsent(e.target.checked)} /> Saya mengesahkan nama yang dimasukkan adalah betul dan bersetuju nama ini direkodkan bersama undian serta boleh dilihat oleh admin untuk pengurusan pertandingan dan cabutan bertuah.</label>
+              <button className="primary form-button" type="submit" disabled={loading || !voterNameConsent}>{loading ? 'MENYIMPAN...' : 'SIMPAN NAMA & TERUSKAN'}</button>
+            </form>
+            <button type="button" className="voter-organizer-link" onClick={() => { setTab('admin'); setShowAdminLogin(true) }}>Penganjur? Log masuk di sini</button>
+            <small className="voter-registration-footnote">Tiada log masuk Google, e-mel atau kata laluan diperlukan untuk mengundi.</small>
+          </section>
+        </div>
+      )}
       {pendingVoteParticipant && (
         <div className="vote-confirm-backdrop" role="presentation" onClick={() => !loading && setPendingVoteParticipant(null)}>
           <section className="vote-confirm-modal" role="dialog" aria-modal="true" aria-labelledby="vote-confirm-title" onClick={e => e.stopPropagation()}>
