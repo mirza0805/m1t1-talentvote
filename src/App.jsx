@@ -581,6 +581,12 @@ export default function App() {
 
   async function signInWithGoogle() {
     setLoading(true)
+    // Admin Google login must be a separate account session, not linked to the
+    // temporary anonymous voter identity on this browser.
+    const { data: currentSession } = await supabase.auth.getSession()
+    if (currentSession.session?.user?.is_anonymous) {
+      await supabase.auth.signOut()
+    }
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
       options: { redirectTo: window.location.origin }
