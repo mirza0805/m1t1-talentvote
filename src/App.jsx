@@ -3241,6 +3241,11 @@ export default function App() {
                 : <div className="vote-confirm-avatar">{pendingVoteParticipant.name?.charAt(0)?.toUpperCase()}</div>}
               <div><strong>{pendingVoteParticipant.name}</strong><small>{competition?.name}</small></div>
             </div>
+            <div className="vote-confirm-voter">
+              <span>REGISTERED VOTER NAME</span>
+              <strong>{voterFullName}</strong>
+              <small>This name will be saved with your vote and visible to the organizer.</small>
+            </div>
             <div className="vote-confirm-warning"><Lock size={16} /><span><strong>One device. One vote.</strong>Your vote cannot be changed after submission.</span></div>
             <div className="vote-confirm-actions">
               <button type="button" className="secondary" disabled={loading} onClick={() => setPendingVoteParticipant(null)}>GO BACK</button>
