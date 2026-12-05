@@ -1,5 +1,5 @@
 
-import React, { useEffect, useState, useCallback } from 'react'
+import React, { useEffect, useState, useCallback, useRef } from 'react'
 import * as THREE from 'three'
 import { createClient } from '@supabase/supabase-js'
 import {
@@ -145,6 +145,7 @@ export default function App() {
   const [liveConnection, setLiveConnection] = useState('')
   const [liveVideoReveal, setLiveVideoReveal] = useState(false)
   const [liveVideoError, setLiveVideoError] = useState(false)
+  const liveBroadcastRef = useRef(null)
 
   useEffect(() => {
     setVotifySymbol(user && !isAdmin ? getStoredVotifySymbol(user.id) : null)
@@ -157,6 +158,22 @@ export default function App() {
   const notify = (text) => {
     setMessage(text)
     window.setTimeout(() => setMessage(''), 4500)
+  }
+
+  const toggleLiveBroadcastFullscreen = async () => {
+    const stage = liveBroadcastRef.current
+    if (!stage) return
+    try {
+      if (document.fullscreenElement) {
+        await document.exitFullscreen()
+      } else if (stage.requestFullscreen) {
+        await stage.requestFullscreen()
+      } else if (stage.webkitRequestFullscreen) {
+        stage.webkitRequestFullscreen()
+      }
+    } catch (error) {
+      notify('Mod skrin penuh tidak disokong oleh pelayar ini.')
+    }
   }
 
   const checkAdmin = useCallback(async (currentUser) => {
@@ -2496,7 +2513,7 @@ export default function App() {
 
         {message && <div className="toast" role="status">{message}</div>}
 
-        {competitions.length > 0 && tab !== 'home' && tab !== 'about' && tab !== 'choose' && (
+        {competitions.length > 0 && tab !== 'home' && tab !== 'about' && tab !== 'choose' && tab !== 'live-draw' && (
           <section className="panel competition-picker">
             <label htmlFor="competition-select">SELECT COMPETITION</label>
             <select id="competition-select" value={selected}
@@ -2703,7 +2720,10 @@ export default function App() {
             )}
             {liveDraw && liveCountdown === null && (
               <div className="public-race-reveal">
-                <div className="public-race-video-frame">
+                <div className="public-race-video-frame" ref={liveBroadcastRef}>
+                  <button type="button" className="public-race-fullscreen" onClick={toggleLiveBroadcastFullscreen} aria-label="Paparkan siaran skrin penuh">
+                    ⛶ <span>FULL SCREEN</span>
+                  </button>
                   <video
                     key={liveDraw.id}
                     className="public-race-video"
