@@ -461,21 +461,47 @@ export default function App() {
     return () => window.clearTimeout(revealFallback)
   }, [liveDraw?.id])
 
+  async function acceptSessionUser(currentUser) {
+    if (!currentUser) {
+      setUser(null)
+      setIsAdmin(false)
+      return
+    }
+    let deviceId = localStorage.getItem('votify_device_id')
+    if (!deviceId) {
+      deviceId = window.crypto?.randomUUID?.() || `votify-${Date.now()}-${Math.random().toString(36).slice(2)}`
+      localStorage.setItem('votify_device_id', deviceId)
+    }
+    const { data: allowed, error } = await supabase.rpc('claim_device_account', { p_device_id: deviceId })
+    if (error || allowed !== true) {
+      await supabase.auth.signOut()
+      setUser(null)
+      setIsAdmin(false)
+      setHasVoted(false)
+      setVoteReceipt(false)
+      setTab('home')
+      notify(error ? 'Device verification failed. Please try again.' : 'This device is already linked to another Votify account. Sign in with the original account.')
+      return
+    }
+    setUser(currentUser)
+    await checkAdmin(currentUser)
+  }
+
   useEffect(() => {
     let mounted = true
     async function initialize() {
       const { data } = await supabase.auth.getSession()
       if (!mounted) return
       const currentUser = data.session?.user || null
-      setUser(currentUser)
-      await checkAdmin(currentUser)
+      await acceptSessionUser(currentUser)
       await loadCompetitions()
     }
     initialize()
-    const { data: listener } = supabase.auth.onAuthStateChange(async (_event, session) => {
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
       const currentUser = session?.user || null
-      setUser(currentUser)
-      await checkAdmin(currentUser)
+      window.setTimeout(() => {
+        if (mounted) acceptSessionUser(currentUser)
+      }, 0)
     })
     return () => {
       mounted = false
