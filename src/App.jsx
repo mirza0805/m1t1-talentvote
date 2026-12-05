@@ -467,22 +467,10 @@ export default function App() {
       setIsAdmin(false)
       return
     }
-    let deviceId = localStorage.getItem('votify_device_id')
-    if (!deviceId) {
-      deviceId = window.crypto?.randomUUID?.() || `votify-${Date.now()}-${Math.random().toString(36).slice(2)}`
-      localStorage.setItem('votify_device_id', deviceId)
-    }
-    const { data: allowed, error } = await supabase.rpc('claim_device_account', { p_device_id: deviceId })
-    if (error || allowed !== true) {
-      await supabase.auth.signOut()
-      setUser(null)
-      setIsAdmin(false)
-      setHasVoted(false)
-      setVoteReceipt(false)
-      setTab('home')
-      notify(error ? 'Device verification failed. Please try again.' : 'This device is already linked to another Votify account. Sign in with the original account.')
-      return
-    }
+    // Do not bind the browser to an auth account here. Admins must still be
+    // able to open their separate Google admin session on a voting device.
+    // The database's unique (competition_id, device_key) constraint remains
+    // the authoritative one-vote-per-device-per-competition protection.
     setUser(currentUser)
     await checkAdmin(currentUser)
   }
@@ -493,7 +481,17 @@ export default function App() {
       const { data } = await supabase.auth.getSession()
       if (!mounted) return
       const currentUser = data.session?.user || null
-      await acceptSessionUser(currentUser)
+      if (currentUser) {
+        await acceptSessionUser(currentUser)
+      } else {
+        const { data: anonymousData, error: anonymousError } = await supabase.auth.signInAnonymously()
+        if (!mounted) return
+        if (anonymousError) {
+          notify('Tidak dapat memulakan sesi pengundi. Sila cuba muat semula halaman.')
+        } else if (anonymousData?.user) {
+          await acceptSessionUser(anonymousData.user)
+        }
+      }
       await loadCompetitions()
     }
     initialize()
@@ -2301,7 +2299,7 @@ export default function App() {
   }
 
   function requestVote(participantId) {
-    if (!user) return notify('Please sign in with your email before voting.')
+    if (!user) return notify('Sesi pengundi sedang disediakan. Sila cuba sebentar lagi.')
     if (!voterProfileSaved) return notify('Sila simpan nama penuh sebelum mengundi.')
     if (!selected || competition?.status !== 'open') return notify('Voting is not open right now.')
     if (hasVoted) return notify('This device has already voted in this competition.')
@@ -2721,19 +2719,9 @@ export default function App() {
             {!competition && <p>Create a competition first.</p>}
             {competition && competition.status !== 'open' && <p className="closed-note">Voting is currently not open.</p>}
 
-            {!user && (
-              <div className="email-login">
-                <h3>LOGIN WITH GOOGLE</h3>
-                <p>Use your Google account to verify your identity and vote. Please sign in before voting starts for a smoother event.</p>
-                <button className="primary form-button" disabled={loading} onClick={signInWithGoogle}>
-                  {loading ? 'CONNECTING...' : 'CONTINUE WITH GOOGLE'}
-                </button>
-              </div>
-            )}
             {user && !isAdmin && (
               <div className="voter-session">
-                <p>Signed in as <strong>{user.email}</strong></p>
-                <button className="secondary form-button" onClick={logout}>LOG OUT</button>
+                <p>Sesi pengundi aktif pada peranti ini. Anda tidak perlu log masuk Google atau e-mel.</p>
               </div>
             )}
 
@@ -2744,10 +2732,11 @@ export default function App() {
                 ) : (
                   <form onSubmit={saveVoterProfile}>
                     <h3>SEBELUM MENGUNDI</h3>
-                    <p>Masukkan nama penuh supaya pemenang Lucky Draw dapat dikenal pasti dan dihubungi oleh organizer.</p>
-                    <label htmlFor="voter-full-name">NAMA PENUH</label>
-                    <input id="voter-full-name" type="text" autoComplete="name" minLength="3" maxLength="120" placeholder="Seperti nama pada kad pelajar" value={voterFullName} onChange={e => setVoterFullName(e.target.value)} required />
-                    <label className="voter-consent"><input type="checkbox" checked={voterNameConsent} onChange={e => setVoterNameConsent(e.target.checked)} /> Saya bersetuju nama ini direkodkan bersama undian bagi setiap pertandingan dan boleh dilihat oleh admin untuk tujuan pengurusan pertandingan serta pengesahan Lucky Draw.</label>
+                    <p>Masukkan nama penuh seperti yang tertera pada MyKad. Nama ini akan digunakan untuk rekod undian dan cabutan bertuah.</p>
+                    <div className="voter-name-reminder"><strong>PENTING:</strong> Pastikan ejaan nama tepat dan betul. Nama yang salah mungkin menyukarkan proses pengesahan jika anda terpilih sebagai pemenang. Anda tidak perlu memasukkan nombor MyKad atau memuat naik gambar kad pengenalan.</div>
+                    <label htmlFor="voter-full-name">NAMA PENUH SEPERTI DALAM MYKAD</label>
+                    <input id="voter-full-name" type="text" autoComplete="name" minLength="3" maxLength="120" placeholder="Masukkan nama penuh seperti dalam MyKad" value={voterFullName} onChange={e => setVoterFullName(e.target.value)} required />
+                    <label className="voter-consent"><input type="checkbox" checked={voterNameConsent} onChange={e => setVoterNameConsent(e.target.checked)} /> Saya mengesahkan nama yang dimasukkan adalah betul dan bersetuju nama ini direkodkan bersama undian serta boleh dilihat oleh admin untuk pengurusan pertandingan dan cabutan bertuah.</label>
                     <button className="primary form-button" disabled={loading || !voterNameConsent}>{loading ? 'MENYIMPAN...' : 'SIMPAN NAMA & TERUSKAN'}</button>
                   </form>
                 )}
@@ -2959,16 +2948,16 @@ export default function App() {
         {tab === 'admin' && (
           <section className="panel">
             <h2><Lock /> Admin Panel</h2>
-            {!user && showAdminLogin && (
+            {!isAdmin && showAdminLogin && (
               <div className="email-login">
-                <p>Organizer access is restricted to the approved Google admin account.</p>
+                <p>Organizer access is restricted to the approved Google admin account. Pengundi biasa tidak perlu log masuk Google.</p>
                 <button className="primary form-button" disabled={loading} onClick={signInWithGoogle}>
                   {loading ? 'CONNECTING...' : 'SIGN IN WITH GOOGLE'}
                 </button>
               </div>
             )}
             {!user && !showAdminLogin && <p>Organizer access only.</p>}
-            {user && !isAdmin && <div><p>This account has not been granted Admin access.</p><button className="primary" onClick={logout}>LOGOUT</button></div>}
+            {user && !isAdmin && !showAdminLogin && <p>Organizer access only. Tekan butang Organizer Login untuk akses admin.</p>}
             {user && isAdmin && (
               <>
                 <p className="admin-email">Logged in as: {user.email}</p>
