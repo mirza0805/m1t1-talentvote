@@ -122,6 +122,8 @@ export default function App() {
   const [timelineBusy, setTimelineBusy] = useState(false)
   const [timelineProgress, setTimelineProgress] = useState(0)
   const [timelineVideoUrl, setTimelineVideoUrl] = useState('')
+  const [publication, setPublication] = useState(null)
+  const [publicResults, setPublicResults] = useState([])
   const [luckyPrize, setLuckyPrize] = useState('')
   const [luckyWinnerCount, setLuckyWinnerCount] = useState(1)
   const [luckyOverview, setLuckyOverview] = useState(null)
@@ -320,6 +322,41 @@ export default function App() {
   useEffect(() => {
     if (tab === 'admin' && isAdmin && selected) refreshLuckyDrawOverview()
   }, [tab, isAdmin, selected, refreshLuckyDrawOverview])
+
+  useEffect(() => {
+    let active = true
+    async function loadPublication() {
+      if (!selected) {
+        setPublication(null)
+        setPublicResults([])
+        return
+      }
+      const { data, error } = await supabase
+        .from('competition_publications')
+        .select('competition_id,show_results,show_video,video_url,video_path,updated_at')
+        .eq('competition_id', selected)
+        .maybeSingle()
+      if (!active) return
+      if (error) {
+        notify('Could not load publication settings: ' + error.message)
+        setPublication({ competition_id: selected, show_results: false, show_video: false, video_url: null, video_path: null })
+        setPublicResults([])
+        return
+      }
+      const settings = data || { competition_id: selected, show_results: false, show_video: false, video_url: null, video_path: null }
+      setPublication(settings)
+      if (settings.show_results && !isAdmin) {
+        const { data: rows, error: resultError } = await supabase.rpc('get_public_competition_results', { p_competition_id: selected })
+        if (!active) return
+        if (resultError) notify('Could not load published results: ' + resultError.message)
+        setPublicResults(rows || [])
+      } else {
+        setPublicResults([])
+      }
+    }
+    loadPublication()
+    return () => { active = false }
+  }, [selected, isAdmin])
 
   useEffect(() => {
     if (!liveCompetitionId && competitions.length) setLiveCompetitionId(competitions[0].id)
@@ -751,6 +788,33 @@ export default function App() {
     ))
     await loadCompetitions()
     notify(status === 'open' ? 'Voting has been reopened. Existing votes are preserved.' : 'Voting has been closed. No new votes can be submitted.')
+  }
+
+  async function savePublicationSettings(patch) {
+    if (!isAdmin || !selected || !user) return
+    const current = publication || { show_results: false, show_video: false, video_url: null, video_path: null }
+    const payload = {
+      competition_id: selected,
+      show_results: !!current.show_results,
+      show_video: !!current.show_video,
+      video_url: current.video_url || null,
+      video_path: current.video_path || null,
+      ...patch,
+      updated_at: new Date().toISOString(),
+      updated_by: user.id
+    }
+    const { data, error } = await supabase
+      .from('competition_publications')
+      .upsert(payload, { onConflict: 'competition_id' })
+      .select('competition_id,show_results,show_video,video_url,video_path,updated_at')
+      .single()
+    if (error) return notify('Publication settings were not saved: ' + error.message)
+    setPublication(data)
+    if (data.show_results && !isAdmin) {
+      const { data: rows } = await supabase.rpc('get_public_competition_results', { p_competition_id: selected })
+      setPublicResults(rows || [])
+    }
+    notify('Publication settings saved.')
   }
 
   async function generateVoteTimelineVideo() {
@@ -2127,10 +2191,32 @@ export default function App() {
       if (finalDisplayedTotal !== events.length || replayIndex !== events.length) {
         throw new Error('Vote count verification failed. Please regenerate the video; no results were changed.')
       }
-      const videoUrl = URL.createObjectURL(blob)
-      setTimelineVideoUrl(videoUrl)
+      const videoPath = `${selected}/timeline-${Date.now()}-${crypto.randomUUID()}.${fileExtension}`
+      const { error: uploadError } = await supabase.storage
+        .from('competition-result-videos')
+        .upload(videoPath, blob, { contentType: mimeType, cacheControl: '3600', upsert: false })
+      if (uploadError) throw new Error('Video generated, but could not be saved for public viewing: ' + uploadError.message)
+      const { data: publicVideo } = supabase.storage.from('competition-result-videos').getPublicUrl(videoPath)
+      const publicVideoUrl = publicVideo.publicUrl
+      const currentPublication = publication || { show_results: false, show_video: false }
+      const { data: savedPublication, error: publicationError } = await supabase
+        .from('competition_publications')
+        .upsert({
+          competition_id: selected,
+          show_results: !!currentPublication.show_results,
+          show_video: false,
+          video_url: publicVideoUrl,
+          video_path: videoPath,
+          updated_at: new Date().toISOString(),
+          updated_by: user.id
+        }, { onConflict: 'competition_id' })
+        .select('competition_id,show_results,show_video,video_url,video_path,updated_at')
+        .single()
+      if (publicationError) throw new Error('Video uploaded, but its admin publication record could not be saved: ' + publicationError.message)
+      setPublication(savedPublication)
+      setTimelineVideoUrl(publicVideoUrl)
       const link = document.createElement('a')
-      link.href = videoUrl
+      link.href = publicVideoUrl
       link.download = 'Votify-Talent-Show-Timeline.' + fileExtension
       document.body.appendChild(link)
       link.click()
@@ -2436,7 +2522,7 @@ export default function App() {
         <nav className="top-nav" aria-label="Main navigation">
           <button className={tab === 'home' ? 'active' : ''} onClick={() => setTab('home')}><span>⌂</span> Home</button>
           <button className={tab === 'vote' ? 'active' : ''} onClick={() => setTab('vote')}><Trophy size={18} /> Competition</button>
-          <button className={tab === 'results' ? 'active' : ''} onClick={() => isAdmin ? setTab('results') : notify('Official results are available to the organizer.')}><BarChart3 size={18} /> Results</button>
+          <button className={tab === 'results' ? 'active' : ''} onClick={() => setTab('results')}><BarChart3 size={18} /> Results</button>
           <button className={tab === 'live-draw' ? 'active' : ''} onClick={() => setTab('live-draw')}><span>🔴</span> Live Draw</button>
           <button className={tab === 'about' ? 'active' : ''} onClick={() => setTab('about')}><span>ⓘ</span> About</button>
         </nav>
@@ -2648,21 +2734,36 @@ export default function App() {
           </section>
         )}
 
-        {tab === 'results' && isAdmin && (
+        {tab === 'results' && (isAdmin || publication?.show_results || publication?.show_video) && (
           <section className="panel">
             <div className="competition-context-banner">
               <span className="context-icon">📊</span>
               <div><small>OFFICIAL RESULTS FOR</small><strong>{competition?.name || 'No competition selected'}</strong><span>Keputusan ini tidak digabungkan dengan pertandingan lain.</span></div>
             </div>
             <h2><Trophy /> Final Results</h2>
-            <p>Private organizer view. Only authorized admins can access official results.</p>
-            {[...participants].sort((a, b) => (totals[b.id] || 0) - (totals[a.id] || 0))
-              .map((p, index) => (
-                <div className="result" key={p.id}>
-                  <strong>#{index + 1} {p.name}</strong><span>{totals[p.id] || 0} votes</span>
-                </div>
-              ))}
-            <button className="primary" onClick={loadData}><RefreshCw size={14} /> REFRESH</button>
+            <p>{isAdmin ? 'Private organizer view. You control when these results are released to the public.' : 'Official results published by the organizer.'}</p>
+            {(isAdmin
+              ? [...participants].sort((a, b) => (totals[b.id] || 0) - (totals[a.id] || 0)).map(p => ({ id: p.id, name: p.name, total_votes: totals[p.id] || 0 }))
+              : publicResults.map(p => ({ id: p.participant_id, name: p.participant_name, total_votes: Number(p.total_votes || 0) }))
+            ).map((p, index) => (
+              <div className="result" key={p.id}>
+                <strong>#{index + 1} {p.name}</strong><span>{p.total_votes} votes</span>
+              </div>
+            ))}
+            {isAdmin && <button className="primary" onClick={loadData}><RefreshCw size={14} /> REFRESH</button>}
+            {!isAdmin && publication?.show_video && publication?.video_url && (
+              <div className="published-timeline-video">
+                <div><strong>OFFICIAL VOTING TIMELINE</strong><span>Video published by the organizer</span></div>
+                <video src={publication.video_url} controls playsInline preload="metadata" />
+                <a href={publication.video_url} target="_blank" rel="noreferrer">OPEN / DOWNLOAD VIDEO</a>
+              </div>
+            )}
+            {isAdmin && publication?.show_video && publication?.video_url && (
+              <div className="published-timeline-video">
+                <div><strong>PUBLIC VIDEO PREVIEW</strong><span>This video is currently visible to users</span></div>
+                <video src={publication.video_url} controls playsInline preload="metadata" />
+              </div>
+            )}
             {isAdmin && competition?.status === 'closed' && (
               <div className="timeline-export">
                 <h3>Vote Timeline Video</h3>
@@ -2690,6 +2791,14 @@ export default function App() {
                 <small className="upload-hint">Available to the organizer after voting closes. Use an updated Chrome browser to generate and save the video.</small>
               </div>
             )}
+          </section>
+        )}
+
+        {tab === 'results' && !isAdmin && !publication?.show_results && !publication?.show_video && (
+          <section className="panel publication-locked">
+            <div className="publication-locked-icon"><Lock size={28} /></div>
+            <h2>Results Not Published Yet</h2>
+            <p>The organizer has not released the official results or timeline video for this competition.</p>
           </section>
         )}
 
@@ -2800,6 +2909,7 @@ export default function App() {
                 <button className="secondary" onClick={logout}><LogOut size={14} /> LOGOUT</button>
                 <div className="admin-section-switch" role="tablist" aria-label="Admin sections">
                   <button type="button" className={adminSection === 'management' ? 'active' : ''} onClick={() => setAdminSection('management')}>⚙️ COMPETITION MANAGEMENT</button>
+                  <button type="button" className={adminSection === 'publication' ? 'active' : ''} onClick={() => setAdminSection('publication')}>📣 PUBLICATION CONTROL</button>
                   <button type="button" className={adminSection === 'lucky' ? 'active' : ''} onClick={() => { setAdminSection('lucky'); refreshLuckyDrawOverview() }}>🎁 LUCKY DRAW</button>
                 </div>
 
@@ -2911,6 +3021,42 @@ export default function App() {
                     </form>
 
                     </>}
+                    {adminSection === 'publication' && <section className="publication-control-panel" aria-labelledby="publication-control-title">
+                      <div className="publication-control-heading">
+                        <div className="publication-control-icon"><BarChart3 size={22} /></div>
+                        <div><h3 id="publication-control-title">Publication Control</h3><p>Choose what visitors can see for this competition</p></div>
+                      </div>
+                      <div className="publication-competition-label">
+                        <small>SELECTED COMPETITION</small><strong>{competition.name}</strong>
+                      </div>
+                      <div className="publication-control-card">
+                        <div className="publication-control-copy">
+                          <strong>Official Competition Results</strong>
+                          <span>Allow visitors to view the final vote totals and participant ranking.</span>
+                          <small className={publication?.show_results ? 'publication-state is-published' : 'publication-state'}>{publication?.show_results ? '● PUBLISHED TO USERS' : '○ HIDDEN FROM USERS'}</small>
+                        </div>
+                        <button type="button" className={publication?.show_results ? 'publication-toggle is-on' : 'publication-toggle'} disabled={loading} onClick={() => savePublicationSettings({ show_results: !publication?.show_results })}>
+                          {publication?.show_results ? 'UNPUBLISH RESULTS' : 'PUBLISH RESULTS'}
+                        </button>
+                      </div>
+                      <div className="publication-control-card">
+                        <div className="publication-control-copy">
+                          <strong>Generated Timeline Video</strong>
+                          <span>{publication?.video_url ? 'A saved video is ready. You can publish or hide it at any time.' : 'Generate a Vote Timeline Video in the Results tab first. It will be saved here automatically.'}</span>
+                          <small className={publication?.show_video && publication?.video_url ? 'publication-state is-published' : 'publication-state'}>{publication?.show_video && publication?.video_url ? '● PUBLISHED TO USERS' : publication?.video_url ? '○ SAVED — NOT PUBLISHED' : '○ NO VIDEO SAVED YET'}</small>
+                        </div>
+                        <button type="button" className={publication?.show_video ? 'publication-toggle is-on' : 'publication-toggle'} disabled={loading || !publication?.video_url} onClick={() => savePublicationSettings({ show_video: !publication?.show_video })}>
+                          {publication?.show_video ? 'HIDE VIDEO' : 'PUBLISH VIDEO'}
+                        </button>
+                      </div>
+                      {publication?.video_url && (
+                        <div className="publication-video-preview">
+                          <video src={publication.video_url} controls playsInline preload="metadata" />
+                          <a href={publication.video_url} target="_blank" rel="noreferrer">OPEN SAVED VIDEO</a>
+                        </div>
+                      )}
+                      <p className="publication-control-note"><Lock size={14} /> Only approved admins can change publication settings. Users can only view content you publish. Unpublishing never deletes the saved video or vote records.</p>
+                    </section>}
                     {adminSection === 'lucky' && <section className="lucky-draw-panel" aria-labelledby="lucky-draw-title">
                       <div className="lucky-draw-heading">
                         <div className="lucky-draw-icon">🎁</div>
