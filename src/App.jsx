@@ -329,6 +329,7 @@ export default function App() {
       if (!selected) {
         setPublication(null)
         setPublicResults([])
+        setTimelineVideoUrl('')
         return
       }
       const { data, error } = await supabase
@@ -345,6 +346,7 @@ export default function App() {
       }
       const settings = data || { competition_id: selected, show_results: false, show_video: false, video_url: null, video_path: null }
       setPublication(settings)
+      setTimelineVideoUrl(settings.video_url || '')
       if (settings.show_results && !isAdmin) {
         const { data: rows, error: resultError } = await supabase.rpc('get_public_competition_results', { p_competition_id: selected })
         if (!active) return
@@ -2219,7 +2221,7 @@ export default function App() {
       const videoPath = `${selected}/timeline-${Date.now()}-${crypto.randomUUID()}.${fileExtension}`
       const { error: uploadError } = await supabase.storage
         .from('competition-result-videos')
-        .upload(videoPath, blob, { contentType: mimeType, cacheControl: '3600', upsert: false })
+        .upload(videoPath, blob, { contentType: fileExtension === 'mp4' ? 'video/mp4' : 'video/webm', cacheControl: '3600', upsert: false })
       if (uploadError) throw new Error('Video generated, but could not be saved for public viewing: ' + uploadError.message)
       const { data: publicVideo } = supabase.storage.from('competition-result-videos').getPublicUrl(videoPath)
       const publicVideoUrl = publicVideo.publicUrl
