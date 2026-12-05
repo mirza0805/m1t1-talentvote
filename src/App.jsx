@@ -348,7 +348,7 @@ export default function App() {
       setPublication(settings)
       setTimelineVideoUrl(settings.video_url || '')
       if (settings.show_results && !isAdmin) {
-        const { data: rows, error: resultError } = await supabase.rpc('get_public_competition_results', { p_competition_id: selected })
+        const { data: rows, error: resultError } = await supabase.from('public_competition_results').select('participant_id,participant_name,image_url,total_votes').eq('competition_id', selected).order('total_votes', { ascending: false })
         if (!active) return
         if (resultError) notify('Could not load published results: ' + resultError.message)
         setPublicResults(rows || [])
@@ -374,7 +374,7 @@ export default function App() {
       const settings = data || { competition_id: selected, show_results: false, show_video: false, video_url: null, video_path: null }
       setPublication(settings)
       if (settings.show_results) {
-        const { data: rows } = await supabase.rpc('get_public_competition_results', { p_competition_id: selected })
+        const { data: rows } = await supabase.from('public_competition_results').select('participant_id,participant_name,image_url,total_votes').eq('competition_id', selected).order('total_votes', { ascending: false })
         if (active) setPublicResults(rows || [])
       } else {
         setPublicResults([])
@@ -838,7 +838,7 @@ export default function App() {
     if (error) return notify('Publication settings were not saved: ' + error.message)
     setPublication(data)
     if (data.show_results && !isAdmin) {
-      const { data: rows } = await supabase.rpc('get_public_competition_results', { p_competition_id: selected })
+      const { data: rows } = await supabase.from('public_competition_results').select('participant_id,participant_name,image_url,total_votes').eq('competition_id', selected).order('total_votes', { ascending: false })
       setPublicResults(rows || [])
     }
     notify('Publication settings saved.')
