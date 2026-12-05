@@ -2097,3 +2097,11 @@ main{max-width:1120px!important}
   .app .admin-section-switch{grid-template-columns:1fr}
   .app .admin-section-switch button{min-height:40px}
 }
+
+.app .vote-confirm-voter{
+  display:grid;gap:5px;margin:13px 0;padding:13px 15px;
+  border:1px solid #e3def5;border-radius:13px;background:#f8f6ff;
+}
+.app .vote-confirm-voter span{color:#81749f;font-size:9px;font-weight:900;letter-spacing:1px}
+.app .vote-confirm-voter strong{color:#292d48;font-size:14px}
+.app .vote-confirm-voter small{color:#7b8298;font-size:10px;line-height:1.45}
