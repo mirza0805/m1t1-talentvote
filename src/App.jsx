@@ -2324,17 +2324,19 @@ export default function App() {
     if (!participantId || loading) return
     setPendingVoteParticipant(null)
     setLoading(true)
-    const { data: sessionData } = await supabase.auth.getSession()
-    const accessToken = sessionData.session?.access_token
-    if (!accessToken) {
-      setLoading(false)
-      return notify('Your voter session expired. Please refresh and try again.')
-    }
 
-    let response
-    let data
     try {
-      response = await fetch('/api/cast-vote', {
+      const { data: sessionData, error: sessionError } = await supabase.auth.getSession()
+      if (sessionError) throw sessionError
+      const accessToken = sessionData.session?.access_token
+      if (!accessToken) {
+        setLoading(false)
+        return notify('Your voter session expired. Please refresh and try again.')
+      }
+
+      // Use the Worker origin explicitly so voting also works when the app
+      // is opened through a custom domain or a separate Pages hostname.
+      const response = await fetch('https://m1t1-talentvote.bluefire12345876.workers.dev/api/cast-vote', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -2347,35 +2349,44 @@ export default function App() {
           p_device_key: getDeviceKey()
         })
       })
-      data = await response.json()
-    } catch {
+
+      const responseText = await response.text()
+      let data = {}
+      try {
+        data = responseText ? JSON.parse(responseText) : {}
+      } catch {
+        throw new Error(`Voting server returned an unreadable response (HTTP ${response.status}). Please contact the organizer.`)
+      }
+
       setLoading(false)
-      return notify('Could not connect to the voting server. Please try again.')
-    }
-    setLoading(false)
-    if (!response.ok) return notify(data?.message || data?.msg || 'Vote submission failed. Please try again.')
-    if (!data?.success) {
-      const serverMessage = data?.message || 'You have already voted in this competition.'
+      if (!response.ok) return notify(data?.message || data?.msg || `Vote submission failed (HTTP ${response.status}). Please try again.`)
+      if (!data?.success) {
+        const serverMessage = data?.message || 'You have already voted in this competition.'
+        setVoteReceipt(true)
+        setVoteAgainStep(0)
+        return notify(serverMessage)
+      }
+      setHasVoted(true)
       setVoteReceipt(true)
       setVoteAgainStep(0)
-      return notify(serverMessage)
+
+      // Sync this confirmed vote to Google Sheets in the background.
+      // A Sheets outage must never undo or block the vote already saved in Supabase.
+      supabase.functions.invoke('votify-sheets-sync', {
+        body: { competition_id: selected, participant_id: participantId }
+      }).then(({ error: syncError }) => {
+        if (syncError) console.warn('Google Sheets sync pending:', syncError.message)
+      }).catch(syncError => {
+        console.warn('Google Sheets sync pending:', syncError)
+      })
+
+      // Avoid an extra participants + totals read for every successful vote.
+      // Results are refreshed when the Results tab is opened or its timer runs.
+    } catch (error) {
+      setLoading(false)
+      console.error('Votify vote submission error:', error)
+      return notify(error?.message || 'Could not connect to the voting server. Please try again.')
     }
-    setHasVoted(true)
-    setVoteReceipt(true)
-    setVoteAgainStep(0)
-
-    // Sync this confirmed vote to Google Sheets in the background.
-    // A Sheets outage must never undo or block the vote already saved in Supabase.
-    supabase.functions.invoke('votify-sheets-sync', {
-      body: { competition_id: selected, participant_id: participantId }
-    }).then(({ error: syncError }) => {
-      if (syncError) console.warn('Google Sheets sync pending:', syncError.message)
-    }).catch(syncError => {
-      console.warn('Google Sheets sync pending:', syncError)
-    })
-
-    // Avoid an extra participants + totals read for every successful vote.
-    // Results are refreshed when the Results tab is opened or its timer runs.
   }
 
   const voteAgainJokes = [
