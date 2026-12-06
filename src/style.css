@@ -2214,3 +2214,40 @@ main{max-width:1120px!important}
     font-size:12px!important;
   }
 }
+
+
+/* Competition chooser: enforce readable contrast across every voter's colour theme */
+.app .choose-competition-panel{
+  color:#202747!important;
+  background:#fff!important;
+}
+.app .choose-competition-panel h2{color:#202747!important}
+.app .choose-competition-panel>p{color:#68718a!important}
+.app .choose-competition-list .choose-competition-card,
+.app[data-symbol] .choose-competition-list .choose-competition-card{
+  color:#202747!important;
+  background:#fff!important;
+  border:1.5px solid #e2e6f0!important;
+  box-shadow:0 5px 16px rgba(35,43,75,.07)!important;
+}
+.app .choose-competition-list .choose-competition-card:hover{
+  background:#f8f6ff!important;
+  border-color:#a78bfa!important;
+}
+.app .choose-competition-list .choose-competition-card.selected,
+.app[data-symbol] .choose-competition-list .choose-competition-card.selected{
+  color:#30205f!important;
+  background:#f4efff!important;
+  border:2px solid #8b5cf6!important;
+  box-shadow:0 0 0 3px rgba(139,92,246,.12)!important;
+}
+.app .choose-card-text strong,
+.app[data-symbol] .choose-card-text strong{color:#202747!important}
+.app .choose-card-text small,
+.app[data-symbol] .choose-card-text small{color:#68718a!important}
+.app .choose-card-check,
+.app[data-symbol] .choose-card-check{color:#7041d8!important}
+.app .continue-vote-button{color:#fff!important}
+.app .vote-again-panel{color:#26304f!important}
+.app .vote-again-copy strong{color:#49358f!important}
+.app .vote-again-copy span{color:#626b83!important}
