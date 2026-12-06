@@ -2251,3 +2251,43 @@ main{max-width:1120px!important}
 .app .vote-again-panel{color:#26304f!important}
 .app .vote-again-copy strong{color:#49358f!important}
 .app .vote-again-copy span{color:#626b83!important}
+
+
+/* Keep the vote receipt and playful follow-up as one unified success card */
+.vote-success-combined{
+  display:grid;
+  gap:0;
+  margin:14px 0 22px;
+  overflow:hidden;
+  border:1px solid #55d6a455;
+  border-radius:20px;
+  background:linear-gradient(135deg,#153027,#171c22);
+  box-shadow:0 14px 38px #0004;
+}
+.vote-success-combined .vote-success-card{
+  margin:0!important;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+}
+.vote-success-combined .vote-again-panel{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:14px;
+  margin:0!important;
+  padding:15px 20px!important;
+  border:0!important;
+  border-top:1px solid #ffffff20!important;
+  border-radius:0!important;
+  background:#ffffff09!important;
+  box-shadow:none!important;
+}
+.vote-success-combined .app .vote-again-copy strong,
+.vote-success-combined .vote-again-copy strong{color:#a8f0c7!important}
+.vote-success-combined .vote-again-copy span{color:#d2e4d9!important}
+@media(max-width:560px){
+  .vote-success-combined .vote-success-card{align-items:flex-start!important;padding:18px!important}
+  .vote-success-combined .vote-again-panel{align-items:stretch;flex-direction:column;padding:14px 18px!important}
+  .vote-success-combined .vote-again{width:100%}
+}
