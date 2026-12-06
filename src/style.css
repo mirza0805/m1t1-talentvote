@@ -2146,3 +2146,71 @@ main{max-width:1120px!important}
   .voter-registration-backdrop{align-items:flex-start;padding:14px}
   .voter-registration-modal{max-height:calc(100dvh - 28px);padding:22px 18px;border-radius:20px!important}
 }
+
+
+/* Votify voter consent — accessible, compact checkbox layout */
+.voter-registration-modal form .voter-consent{
+  display:grid!important;
+  grid-template-columns:22px minmax(0,1fr)!important;
+  align-items:start!important;
+  column-gap:12px!important;
+  width:100%!important;
+  box-sizing:border-box!important;
+  margin:18px 0 4px!important;
+  padding:14px 15px!important;
+  border:1px solid #e4dcf4!important;
+  border-radius:13px!important;
+  background:#f8f6fc!important;
+  color:#51476b!important;
+  font-size:12px!important;
+  line-height:1.65!important;
+  letter-spacing:0!important;
+  text-transform:none!important;
+  cursor:pointer;
+}
+.voter-registration-modal form .voter-consent input[type="checkbox"]{
+  appearance:auto!important;
+  -webkit-appearance:checkbox!important;
+  display:block!important;
+  box-sizing:border-box!important;
+  width:20px!important;
+  min-width:20px!important;
+  max-width:20px!important;
+  height:20px!important;
+  min-height:20px!important;
+  margin:1px 0 0!important;
+  padding:0!important;
+  accent-color:#6840d8!important;
+  cursor:pointer;
+  flex:none!important;
+}
+.voter-registration-modal form .voter-consent input[type="checkbox"]:focus-visible{
+  outline:3px solid #b9a4f5!important;
+  outline-offset:3px!important;
+}
+.voter-registration-modal .voter-name-reminder{
+  box-sizing:border-box!important;
+  width:100%!important;
+  padding:13px 15px!important;
+  border:1px solid #f1d28a!important;
+  border-left:4px solid #e9aa25!important;
+  border-radius:12px!important;
+  overflow-wrap:anywhere;
+}
+.voter-registration-modal .form-button{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:100%!important;
+  min-height:50px!important;
+  padding:13px 18px!important;
+  white-space:normal!important;
+  line-height:1.35!important;
+}
+@media(max-width:520px){
+  .voter-registration-modal form .voter-consent{
+    grid-template-columns:22px minmax(0,1fr)!important;
+    padding:13px!important;
+    font-size:12px!important;
+  }
+}
