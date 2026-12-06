@@ -2371,8 +2371,12 @@ export default function App() {
   ]
 
   function handleVoteAgain() {
-    if (voteAgainStep >= 12) {
+    if (voteAgainStep === 12) {
       setShowMuslimPrompt(true)
+      return
+    }
+    if (voteAgainStep > 12) {
+      setVoteAgainStep(current => current + 1)
       return
     }
     setVoteAgainStep(current => Math.min(current + 1, 12))
@@ -2748,7 +2752,7 @@ export default function App() {
             )}
 
             {voteReceipt && (
-              <>
+              <div className="vote-success-combined">
               <div className="thankyou vote-success-card" role="status" aria-live="polite">
                 <div className="vote-success-icon"><CheckCircle size={30} /></div>
                 <div className="vote-success-copy">
@@ -2768,10 +2772,10 @@ export default function App() {
                       : extendedVoteJokes[Math.min(voteAgainStep - voteAgainJokes.length - 1, extendedVoteJokes.length - 1)]}</span>
                 </div>
                 <button type="button" className="vote-again" onClick={handleVoteAgain}>
-                  {voteAgainStep >= 12 ? 'CLICK HERE' : voteAgainStep === 0 ? 'VOTE AGAIN?' : 'TRY AGAIN 😆'}
+                  {voteAgainStep === 12 ? 'CLICK HERE' : voteAgainStep > 12 ? 'NEXT JOKE 😆' : voteAgainStep === 0 ? 'VOTE AGAIN?' : 'TRY AGAIN 😆'}
                 </button>
               </div>
-              </>
+              </div>
             )}
 
             {participants.map((p, index) => (
