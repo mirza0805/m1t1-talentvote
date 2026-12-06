@@ -2371,7 +2371,11 @@ export default function App() {
   ]
 
   function handleVoteAgain() {
-    setVoteAgainStep(current => Math.min(current + 1, 12 + extendedVoteJokes.length))
+    if (voteAgainStep >= 12) {
+      setShowMuslimPrompt(true)
+      return
+    }
+    setVoteAgainStep(current => Math.min(current + 1, 12))
   }
 
   const extendedVoteJokes = [
@@ -2764,7 +2768,7 @@ export default function App() {
                       : extendedVoteJokes[Math.min(voteAgainStep - voteAgainJokes.length - 1, extendedVoteJokes.length - 1)]}</span>
                 </div>
                 <button type="button" className="vote-again" onClick={handleVoteAgain}>
-                  {voteAgainStep === 0 ? 'VOTE AGAIN?' : 'TRY AGAIN 😆'}
+                  {voteAgainStep >= 12 ? 'CLICK HERE' : voteAgainStep === 0 ? 'VOTE AGAIN?' : 'TRY AGAIN 😆'}
                 </button>
               </div>
               </>
