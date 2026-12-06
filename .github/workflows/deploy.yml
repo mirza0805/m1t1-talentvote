@@ -24,9 +24,11 @@ jobs:
       - name: Build Votify
         run: npm run build
 
+      - name: Install Wrangler v4
+        run: npm install --no-save wrangler@4
+
       - name: Deploy to Cloudflare Workers
-        uses: cloudflare/wrangler-action@v3
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: d2f475674406cad947fc33ba526b5955
-          command: deploy
+        run: npx wrangler deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: d2f475674406cad947fc33ba526b5955
