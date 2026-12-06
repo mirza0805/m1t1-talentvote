@@ -1,9 +1,10 @@
-
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "m1t1-talentvote",
+  "main": "./worker.js",
   "compatibility_date": "2026-11-18",
   "assets": {
-    "directory": "./dist"
+    "directory": "./dist",
+    "binding": "ASSETS"
   }
 }
