@@ -2324,13 +2324,36 @@ export default function App() {
     if (!participantId || loading) return
     setPendingVoteParticipant(null)
     setLoading(true)
-    const { data, error } = await supabase.rpc('cast_vote', {
-      p_competition_id: selected,
-      p_participant_id: participantId,
-      p_device_key: getDeviceKey()
-    })
+    const { data: sessionData } = await supabase.auth.getSession()
+    const accessToken = sessionData.session?.access_token
+    if (!accessToken) {
+      setLoading(false)
+      return notify('Your voter session expired. Please refresh and try again.')
+    }
+
+    let response
+    let data
+    try {
+      response = await fetch('/api/cast-vote', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'apikey': import.meta.env.VITE_SUPABASE_ANON_KEY,
+          'Authorization': `Bearer ${accessToken}`
+        },
+        body: JSON.stringify({
+          p_competition_id: selected,
+          p_participant_id: participantId,
+          p_device_key: getDeviceKey()
+        })
+      })
+      data = await response.json()
+    } catch {
+      setLoading(false)
+      return notify('Could not connect to the voting server. Please try again.')
+    }
     setLoading(false)
-    if (error) return notify(error.message)
+    if (!response.ok) return notify(data?.message || data?.msg || 'Vote submission failed. Please try again.')
     if (!data?.success) {
       const serverMessage = data?.message || 'You have already voted in this competition.'
       setVoteReceipt(true)
